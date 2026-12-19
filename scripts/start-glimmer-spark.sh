@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # Safe Opt5a profile for Muse Glimmer 1.5 30B NVFP4 on one DGX Spark (GB10).
 #
-# Matches the recipe's verified Opt5a defaults, with four local-safety changes:
-#   - PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True passed into the container
+# Matches the recipe's verified Opt5a defaults, with local-safety changes:
+#   - PYTORCH_CUDA_ALLOC_CONF is NOT set by default (expandable_segments caused
+#     runaway unified-memory allocation during vision encoder cache profiling on GB10)
 #   - isolated VLLM_CACHE_ROOT via CACHE_TAG=ultimate-opt5a (vllm-k15-ultimate-opt5a)
 #   - HOST defaults to 127.0.0.1; override HOST=<gateway ip> only if a gateway is configured
 #   - refuses to start while Qwen4 (port 8014 or aldrise_v81_* containers) is active
@@ -52,7 +53,7 @@ export ATTN_BACKEND=${ATTN_BACKEND:-TRITON_ATTN}
 # Local-safety overrides.
 export CACHE_TAG=${CACHE_TAG:-ultimate-opt5a}
 export CACHE_DIR=${CACHE_DIR:-$HERE/cache}
-export PYTORCH_CUDA_ALLOC_CONF=${PYTORCH_CUDA_ALLOC_CONF:-expandable_segments:True}
+# Leave PYTORCH_CUDA_ALLOC_CONF unset unless explicitly tested; the recipe does not set it.
 export WAIT=${WAIT:-1}
 
 # ---- preflight checks -----------------------------------------------------
