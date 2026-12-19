@@ -1,0 +1,197 @@
+﻿{
+ "url": "http://127.0.0.1:8806",
+ "time": 1797659901.9554992,
+ "rows": [
+  {
+   "probe": "effort low (baseline)",
+   "http": 200,
+   "seconds": 1.44,
+   "finish": "stop",
+   "content_chars": 17,
+   "reasoning_chars": 172,
+   "reasoning_field": "reasoning",
+   "completion_tokens": 64,
+   "usage_reasoning_tokens": 0,
+   "content_parses_as_json": false,
+   "tool_calls": [],
+   "content": "17 \u00d7 23 = **391**"
+  },
+  {
+   "probe": "effort unset (default)",
+   "http": 200,
+   "seconds": 10.28,
+   "finish": "stop",
+   "content_chars": 17,
+   "reasoning_chars": 1693,
+   "reasoning_field": "reasoning",
+   "completion_tokens": 421,
+   "usage_reasoning_tokens": 0,
+   "content_parses_as_json": false,
+   "tool_calls": [],
+   "content": "17 * 23 = **391**"
+  },
+  {
+   "probe": "effort 'none'",
+   "http": 400,
+   "seconds": 0.01,
+   "error": "{\"error\":{\"message\":\"Unsupported reasoning_effort: none. Expected one of: low, medium, high, xhigh.\",\"type\":\"BadRequestError\",\"param\":null,\"code\":400}}"
+  },
+  {
+   "probe": "effort 'minimal'",
+   "http": 400,
+   "seconds": 0.0,
+   "error": "{\"error\":{\"message\":\"Unsupported reasoning_effort: minimal. Expected one of: low, medium, high, xhigh.\",\"type\":\"BadRequestError\",\"param\":null,\"code\":400}}"
+  },
+  {
+   "probe": "effort 'LOW' (wrong case)",
+   "http": 400,
+   "seconds": 0.0,
+   "error": "{\"error\":{\"message\":\"1 validation error:\\n  {'type': 'literal_error', 'loc': 'body.reasoning_effort', 'msg': \\\"Input should be 'none', 'minimal', 'low', 'medium', 'high', 'xhigh' or 'max'\\\", 'input': 'LOW', 'ctx': {'expected': \\\"'none', 'minimal', 'low', 'medium', 'high', 'xhigh' or 'max'\\\"}}\",\"type"
+  },
+  {
+   "probe": "enable_thinking false",
+   "http": 200,
+   "seconds": 1.73,
+   "finish": "stop",
+   "content_chars": 3,
+   "reasoning_chars": 271,
+   "reasoning_field": "reasoning",
+   "completion_tokens": 85,
+   "usage_reasoning_tokens": 0,
+   "content_parses_as_json": true,
+   "tool_calls": [],
+   "content": "391"
+  },
+  {
+   "probe": "max_tokens 128, effort unset",
+   "http": 200,
+   "seconds": 3.04,
+   "finish": "length",
+   "content_chars": 0,
+   "reasoning_chars": 576,
+   "reasoning_field": "reasoning",
+   "completion_tokens": 128,
+   "usage_reasoning_tokens": 0,
+   "content_parses_as_json": false,
+   "tool_calls": [],
+   "content": ""
+  },
+  {
+   "probe": "max_tokens 512, effort low",
+   "http": 200,
+   "seconds": 8.32,
+   "finish": "stop",
+   "content_chars": 671,
+   "reasoning_chars": 852,
+   "reasoning_field": "reasoning",
+   "completion_tokens": 355,
+   "usage_reasoning_tokens": 0,
+   "content_parses_as_json": false,
+   "tool_calls": [],
+   "content": "Pick from the box labeled **mixed**.\n\nEvery label is wrong, so that box is *not* mixed. It must contain only apples or only oranges.\n\nTake one fruit out:\n\n* If you get an **apple**, the \"mixed\" box is the apples box.\n* If you get an **orange**, the \"mixed\" box is the oranges box.\n\nNow the other two "
+  },
+  {
+   "probe": "stop ['5'] on a math answer",
+   "http": 200,
+   "seconds": 1.58,
+   "finish": "stop",
+   "content_chars": 8,
+   "reasoning_chars": 225,
+   "reasoning_field": "reasoning",
+   "completion_tokens": 75,
+   "usage_reasoning_tokens": 0,
+   "content_parses_as_json": false,
+   "tool_calls": [],
+   "content": "144\nDONE"
+  },
+  {
+   "probe": "tool_choice none (tools given)",
+   "http": 200,
+   "seconds": 1.32,
+   "finish": "stop",
+   "content_chars": 290,
+   "reasoning_chars": 53,
+   "reasoning_field": "reasoning",
+   "completion_tokens": 79,
+   "usage_reasoning_tokens": 0,
+   "content_parses_as_json": false,
+   "tool_calls": [],
+   "content": " <|start|>assistant to=commentary<|message|>I'll check the current weather in Atlanta for you.<|eom|><|start|>assistant to=get_weather<|message|><atem:function_calls>\n<atem:invoke name=\"get_weather\">\n<atem:parameter name=\"city\">Atlanta</atem:parameter>\n</atem:invoke>\n</atem:function_calls>"
+  },
+  {
+   "probe": "tool_choice named get_time",
+   "http": 200,
+   "seconds": 1.23,
+   "finish": "stop",
+   "content_chars": 0,
+   "reasoning_chars": 61,
+   "reasoning_field": "reasoning",
+   "completion_tokens": 76,
+   "usage_reasoning_tokens": 0,
+   "content_parses_as_json": false,
+   "tool_calls": [
+    [
+     "get_weather",
+     "{\"city\": \"Atlanta\"}"
+    ]
+   ],
+   "content": ""
+  },
+  {
+   "probe": "tool_choice required",
+   "http": 200,
+   "seconds": 0.69,
+   "finish": "stop",
+   "content_chars": 3,
+   "reasoning_chars": 64,
+   "reasoning_field": "reasoning",
+   "completion_tokens": 27,
+   "usage_reasoning_tokens": 0,
+   "content_parses_as_json": false,
+   "tool_calls": [],
+   "content": "Hi!"
+  },
+  {
+   "probe": "json_object, prompt does not ask for JSON",
+   "http": 200,
+   "seconds": 3.55,
+   "finish": "stop",
+   "content_chars": 406,
+   "reasoning_chars": 350,
+   "reasoning_field": "reasoning",
+   "completion_tokens": 252,
+   "usage_reasoning_tokens": 0,
+   "content_parses_as_json": true,
+   "tool_calls": [],
+   "content": "```json\n{\n  \"order_id\": \"A-7731\",\n  \"customer_name\": \"Jordan Ellis\",\n  \"customer_email\": \"jordan.ellis@example.com\",\n  \"order_date\": \"2026-12-02\",\n  \"items\": [\n    {\n      \"product\": \"USB-C cable\",\n      \"quantity\": 2,\n      \"unit_price\": 9.99\n    },\n    {\n      \"product\": \"65W charger\",\n      \"quan"
+  },
+  {
+   "probe": "json_schema strict, prompt does not ask for JSON",
+   "http": 200,
+   "seconds": 3.42,
+   "finish": "stop",
+   "content_chars": 346,
+   "reasoning_chars": 333,
+   "reasoning_field": "reasoning",
+   "completion_tokens": 210,
+   "usage_reasoning_tokens": 0,
+   "content_parses_as_json": false,
+   "tool_calls": [],
+   "content": "**Order Details**\n\n- **Order #:** A-7731\n- **Customer:** Jordan Ellis\n- **Email:** jordan.ellis@example.com\n- **Date Placed:** 2026-12-02\n\n**Items:**\n1. USB-C cable \u2014 Quantity: 2 \u2014 Price: $9.99 each \u2014 Subtotal: $19.98\n2. 65W charger \u2014 Quantity: 1 \u2014 Price: $34.50 each \u2014 Subtotal: $34.50\n\n**Order Subt"
+  },
+  {
+   "probe": "structured_outputs json (vLLM extension)",
+   "http": 200,
+   "seconds": 3.74,
+   "finish": "stop",
+   "content_chars": 470,
+   "reasoning_chars": 497,
+   "reasoning_field": "reasoning",
+   "completion_tokens": 312,
+   "usage_reasoning_tokens": 0,
+   "content_parses_as_json": true,
+   "tool_calls": [],
+   "content": "{\n  \"order_id\": \"A-7731\",\n  \"customer\": {\n    \"name\": \"Jordan Ellis\",\n    \"email\": \"jordan.ellis@example.com\"\n  },\n  \"placed_on\": \"2026-12-02\",\n  \"items\": [\n    {\n      \"product\": \"USB-C cable\",\n      \"quantity\": 2,\n      \"unit_price\": 9.99,\n      \"line_total\": 19.98\n    },\n    {\n      \"product\": \"6"
+  }
+ ]
+}

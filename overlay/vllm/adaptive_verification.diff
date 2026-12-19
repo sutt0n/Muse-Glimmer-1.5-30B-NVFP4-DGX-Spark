@@ -1,0 +1,21 @@
+--- a/adaptive_verification.py
++++ b/adaptive_verification.py
+@@ -558,6 +558,18 @@
+             int(scheduled_drafts.sum()),
+             max(0, self._max_total_logits - num_reqs * self.num_bonus_tokens),
+         )
++        # Keep full draft verification at C1/C2 where GB10 is memory-bandwidth
++        # bound and M=1..32 costs ~identical latency; engage adaptive trimming
++        # at C4+ where compute scales and trimming yields 2.1-2.9x throughput.
++        if num_reqs <= 2 and num_non_draft_tokens_total + max_draft_budget <= 32:
++            draft_budget = max_draft_budget
++            self._draft_stop_threshold = 0.0
++            self._batch_budget = (
++                scheduled_drafts,
++                num_non_draft_tokens,
++                draft_budget,
++            )
++            return num_non_draft_tokens_total + draft_budget
+         scores = scores[:max_draft_budget]
+         draft_cost_ms, verify_cost_ms = self.cost_tables
+         num_sampling_requests = np.count_nonzero(

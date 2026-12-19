@@ -1,0 +1,102 @@
+﻿{
+  "summary": {
+    "label": "opt5c_hybrid",
+    "temp": 0.0,
+    "median_tps": 69.0,
+    "mean_tps": 70.7,
+    "median_ms_step": 80.42,
+    "mean_ms_step": 80.72,
+    "median_accept_len": 5.52,
+    "median_ttft_s": 0.257
+  },
+  "rows": [
+    {
+      "category": "code",
+      "name": "lru_cache",
+      "ttft_s": 0.264,
+      "tps": 116.4,
+      "comp": 403,
+      "drafts": 43,
+      "accept_len": 9.35,
+      "accept_pct": 55.7,
+      "ms_step": 80.29
+    },
+    {
+      "category": "code",
+      "name": "merge_int",
+      "ttft_s": 0.258,
+      "tps": 69.8,
+      "comp": 396,
+      "drafts": 71,
+      "accept_len": 5.58,
+      "accept_pct": 30.5,
+      "ms_step": 79.76
+    },
+    {
+      "category": "prose",
+      "name": "tcp_350w",
+      "ttft_s": 0.258,
+      "tps": 37.2,
+      "comp": 640,
+      "drafts": 209,
+      "accept_len": 3.09,
+      "accept_pct": 13.9,
+      "ms_step": 82.26
+    },
+    {
+      "category": "prose",
+      "name": "three_bullets",
+      "ttft_s": 0.202,
+      "tps": 54.6,
+      "comp": 199,
+      "drafts": 45,
+      "accept_len": 4.42,
+      "accept_pct": 22.8,
+      "ms_step": 80.54
+    },
+    {
+      "category": "sql",
+      "name": "repeat_buyers",
+      "ttft_s": 0.256,
+      "tps": 87.9,
+      "comp": 203,
+      "drafts": 29,
+      "accept_len": 7.0,
+      "accept_pct": 40.0,
+      "ms_step": 79.23
+    },
+    {
+      "category": "math",
+      "name": "count_6_15_35",
+      "ttft_s": 0.263,
+      "tps": 89.0,
+      "comp": 640,
+      "drafts": 88,
+      "accept_len": 7.31,
+      "accept_pct": 42.0,
+      "ms_step": 81.56
+    },
+    {
+      "category": "json",
+      "name": "extract_order",
+      "ttft_s": 0.256,
+      "tps": 68.2,
+      "comp": 219,
+      "drafts": 40,
+      "accept_len": 5.45,
+      "accept_pct": 29.7,
+      "ms_step": 79.93
+    },
+    {
+      "category": "narrative",
+      "name": "story_250w",
+      "ttft_s": 0.254,
+      "tps": 42.3,
+      "comp": 640,
+      "drafts": 184,
+      "accept_len": 3.51,
+      "accept_pct": 16.7,
+      "ms_step": 82.19
+    }
+  ]
+}
