@@ -367,7 +367,8 @@ def run_repeat(args):
             "unique_sequences": row["unique_sequences"],
             "token_counts": row["token_counts"],
             "first_divergence": (None if div is None else {
-                k: div[k] for k in ("index", "tokens", "margins", "base_len", "other_len")
+                k: div[k] for k in ("index", "tokens", "margins", "run_diff_indices",
+                                    "base_len", "run_lengths")
             }),
             "logprob_diffs": lpd,
             "errors": row["errors"],
