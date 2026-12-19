@@ -1,0 +1,53 @@
+{
+  "name": "muse-gate-all",
+  "description": "Layer-3 qualification gates for Muse Glimmer 1.5 30B on DGX Spark GB10. The runner never starts or stops the server; run once the server is healthy on 127.0.0.1:8806 and Qwen4 has been swapped out by the operator.",
+  "base_url": "http://127.0.0.1:8806",
+  "model": "muse-glimmer-1.5-30b",
+  "parity_plan": {
+    "reference": "results/greedy_ref_opt5a.json",
+    "capture_note": "Capture on the reference/default recipe before comparing candidates: python3 scripts/bench_muse.py run configs/parity-gold.json --capture-ref results/greedy_ref_opt5a.json"
+  },
+  "stages": [
+    {
+      "name": "baseline-c1",
+      "config": "configs/baseline-c1.json",
+      "required": true,
+      "description": "Deterministic C1 median on realistic short prompts: target >=80 tok/s OR <=78 ms/step"
+    },
+    {
+      "name": "capacity-sweep",
+      "config": "configs/capacity-sweep.json",
+      "required": true,
+      "description": "C1 deterministic + closed-loop C4/C32/C64 capacity sweep over code/prose/tool/multi-turn; zero errors/preemptions"
+    },
+    {
+      "name": "prefill-needles",
+      "config": "configs/prefill-needles.json",
+      "required": true,
+      "description": "Long realistic prompts, cold/cached prefill 4K-100K, needles 8K/32K/64K/100K"
+    },
+    {
+      "name": "parity-gold",
+      "config": "configs/parity-gold.json",
+      "required": true,
+      "description": "Exact greedy parity on gold prompts and longer 4K/8K prompts vs captured baseline reference",
+      "parity": true
+    }
+  ],
+  "soak_stages": [
+    {
+      "name": "soak-full-kv",
+      "config": "configs/soak-full-kv.json",
+      "required": false,
+      "detached_recommended": true,
+      "description": "8 concurrent ~1M-token requests (~82-86% of 10.23M FP8 KV pool), exact vault-code retrieval, no preemptions, memory watchdog"
+    },
+    {
+      "name": "soak-c64-kv",
+      "config": "configs/soak-c64-kv.json",
+      "required": false,
+      "detached_recommended": true,
+      "description": "Optional 64 x 131K concurrent soak (same ~8.4M-token KV fill) exercising max-num-seqs=64"
+    }
+  ]
+}

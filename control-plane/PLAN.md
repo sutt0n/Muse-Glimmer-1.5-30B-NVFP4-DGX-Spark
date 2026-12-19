@@ -1,0 +1,394 @@
+# PLAN — Layer 3 control plane for Muse Glimmer 1.5 30B on DGX Spark (GB10)
+
+**Date:** 2026-12-19
+**Local workspace:** `/Users/jojo/code/glimmer-ultimate-spark/control-plane`
+**Spark target:** `gn100-407a.local:~/glimmer-ultimate-spark/control-plane`
+**Base recipe:** `tonyd2wild/Muse-Glimmer-1.5-30B-NVFP4-DGX-Spark` @ `8716dad`, managed by
+BaseSetup in the recipe tree (we do not edit `scripts/`, `bench/`, `overlay/`, `tools/`,
+`results/`, `README.md`, or root recipe files).
+**Server contract:** existing OpenAI-compatible server at **`http://127.0.0.1:8806`**, model
+**`muse-glimmer-1.5-30b`**, **no authentication**, `reasoning_effort: low`.
+**Non-disruptive constraint:** **do not start or stop the Muse server here, and do not touch
+Qwen4 on `:8014`.** Run these gates only after the operator has swapped Qwen4 for the Muse
+server. The harness only talks HTTP to the already-healthy server; it never launches/stops a
+container.
+
+---
+
+## 1. Targets, constraints, quality policy
+
+| Priority | Metric | Target / gate | Evidence in control plane |
+|---|---|---|---|
+| 1 | C1 deterministic decode on realistic prompt suite | median **>= 80 tok/s OR <= 78 ms/step** (`temperature=0`, `reasoning_effort=low`, 8 short coding/prose/tool/multi-turn prompts) | `configs/baseline-c1.json`, `configs/capacity-sweep.json` (`c1` section) |
+| 2 | C4 capacity | code >=334.9 tok/s, prose >=113.6 tok/s aggregate; 0 errors, 0 preemptions | `configs/capacity-sweep.json` |
+| 2 | C32 capacity | code **>=1,128.1** tok/s, prose **>=515.3** tok/s aggregate; 0 errors, 0 preemptions | `configs/capacity-sweep.json` |
+| 2 | C64 capacity | code **>=1,273.4** tok/s, prose **>=762.9** tok/s aggregate; 0 errors, 0 preemptions | `configs/capacity-sweep.json`, optional soak |
+| 3 | Cold prefill + TTFT | 4K <=3.0 s, 8K <=4.5 s, 32K <=20 s, 64K <=40 s (extrapolated), 100K <=90 s; cached 64K/100K <=1.5 s with prefix hits | `configs/prefill-needles.json` |
+| 3 | Long realistic prompts | coding/prose/tool/multi-turn 3K-4K-token docs answer correctly | `configs/prefill-needles.json` (`long_realistic`) |
+| 3 | Needles | exact retrieval at **8K / 32K / 64K / 100K**, 3 vault codes + cached-prefix room follow-up | `configs/prefill-needles.json` (`needles`) |
+| 4 | Concurrent full-KV soak | 8 × ~1M concurrent requests (~82-86% of 10.23M pool), exact vault code in each, 0 errors, 0 preemptions, no preemptions/watchdog trip | `configs/soak-full-kv.json`; optional `configs/soak-c64-kv.json` (64 × 131K) |
+| 4 | Memory headroom | watchdog cap 110 GiB host-used => `MemAvailable` floor ~11.6 GiB; recipe steady ~17 GiB; startup guard 6 GiB | `scripts/mem_spark.sh`, memory blocks in every config |
+| 5 | Greedy parity | exact equality (content, tool_calls, finish, completion_tokens) on **gold prompts + longer 4K/8K prompts** vs captured reference | `configs/parity-gold.json` |
+| 5 | Startup | existing-server health check; reference warm boot 347 s, first boot 558 s; cold weight I/O floor 3.15 s | `THEORY.md` §5 |
+
+**Quality policy:** lossless relative to the default recipe for gates; changes claiming
+losslessness must pass exact greedy parity. Optional `KV=int4_per_token_head` (17.52M KV) is a
+labelled lossy trade (upstream 4/4 needles up to 100K, slower prefill/tool TTFT) and is not
+the default gate config. Reasoning is always on and included in completion tokens.
+
+**Hard constraints:** no auth; native 1,048,576 context per request; 121.63 GiB unified memory;
+`MEM_FRAC=0.84` default (102.17 GiB vLLM budget); one GPU job at a time (`scripts/queue.sh`);
+do not force-kill a server mid-batch; detach long queues/soaks so they survive agent restarts.
+
+---
+
+## 2. What exists in `control-plane/`
+
+```
+control-plane/
+  PLAN.md                         this runbook + experiment log
+  THEORY.md                       ceilings, arithmetic, memory/KV ledger
+  ledger.jsonl                    empty until runs; one JSON line per bench run
+  inference-optimisation-skill/   cloned sybil-solutions repo @ fda968e
+  configs/
+    ceiling-muse-gb10.json        config for stock scripts/ceiling.py + scripts/ceiling_muse.py
+    config-existing-server.json   adapted skill example (Muse host/model/effort/0-auth/watchdog)
+    baseline-c1.json              deterministic C1 baseline
+    capacity-sweep.json           C1 + C4/C32/C64 closed-loop capacity sweep
+    prefill-needles.json          long realistic prompts + cold/cached prefill + needles
+    parity-gold.json              exact greedy parity gold + longer prompts
+    soak-full-kv.json             8 x ~1M concurrent full-KV soak
+    soak-c64-kv.json              optional 64 x 131K full-KV/max-seqs soak
+    gate-all.json                 gate runner stage plan
+  prompts/
+    muse_prompts.json             short prompts, workloads, long prompts, gold prompts, tool defs
+  results/                        output JSONs (created; empty until runs)
+  scripts/
+    bench_muse.py                 adapted skill bench: all sections + ledger + watchdog
+    ceiling.py                    stock skill ceiling calculator (source copy)
+    ceiling_muse.py               Muse-specific ceiling calculator (DFlash block draft, mixed prefill, KV/memory)
+    gate_runner.py                thin stage orchestrator (never starts/stops server)
+    mem_spark.sh                  unified-memory probe for watchdog (host / container)
+    queue.sh                      serialized portable queue (flock or mkdir lock)
+```
+
+**No server launch/stop code exists in `control-plane/scripts/`.** Server startup remains the
+operator/BaseSetup recipe (`scripts/start.sh` / `scripts/start-glimmer-spark.sh`), run only when
+Qwen4 is swapped out.
+
+---
+
+## 3. Prompt suite and gate design
+
+### 3.1 Short realistic prompt suite (`prompts/muse_prompts.json:short_prompts`)
+
+Eight fixed prompts, two per category, all `reasoning_effort=low`:
+
+- **code:** LRU cache with pytest tests; bug-fix Python retry helper (swallows KeyboardInterrupt,
+  off-by-one final attempt).
+- **prose:** TCP congestion control ~350 words; B-tree vs LSM-tree comparison with table.
+- **tool:** get_weather Atlanta in Fahrenheit; calculator `48213 * 977`. Tools are passed as
+  `tools`; no `tool_choice` (vLLM does not enforce it on Muse).
+- **multi-turn:** code-review conversation (user → assistant → user rewrite with set); retry
+  policy conversation with changed constraints (exactly 4 bullets).
+
+C1 deterministic baseline runs all 8 with `temperature=0.0`, `seed=0`, `max_tokens` per prompt
+(512/256), computes median tok/s and median ms/step from vLLM spec-decode counters, and passes if
+`median_tps >= 80` **or** `median_ms_step <= 78` with no request/loop failures.
+
+### 3.2 Long realistic prompts (`prompts/muse_prompts.json:long_prompts`)
+
+Generated deterministically (`doc_tokens` 3072-4096) in four flavors: coding file review,
+technical prose report, tool operations log, multi-turn meeting notes. Each has an inserted
+marker/expected answer or tool call; `long_realistic` gate checks it, reports TTFT/prefill
+tok/s and decode tok/s. For multi-turn, the long notes are followed by an assistant ack and a
+final user question.
+
+### 3.3 Capacity sweep (`capacity-sweep.json`)
+
+Closed-loop workers per level (unique `[req <nonce>]` prefix defeats prefix cache), workloads
+`code`, `prose`, `tool`, `multi_turn` at **C4, C32, C64** with Meta sampling (`temperature=1.0,
+top_p=0.95, top_k=64`) matching the upstream sweep. Records aggregate tok/s from
+`vllm:generation_tokens_total` over a steady window, per-stream decode, TTFT median/p90,
+draft acceptance, errors, preemptions, looping, tool calls. Stop conditions: no errors, no
+preemptions, targets met. The same config also runs the deterministic C1 baseline first.
+
+### 3.4 Prefill, needles, and long prompts (`prefill-needles.json`)
+
+- **Cold prefill:** unique nonce prompt at 4K/8K/32K/64K/100K, `max_tokens=1`, temperature 0;
+  measures `prompt_tokens / TTFT` and enforces per-length TTFT targets.
+- **Cached prefill:** repeats the same 64K/100K doc with a different question; requires
+  `vllm:prefix_cache_hits_total > 0` and TTFT <=1.5 s. Never reports cached time as cold.
+- **Needles:** 8K/32K/64K/100K unique docs with 3 random 7-character vault codes spread at
+  ~33/66/91% depth plus a meeting room at ~82%; asks for all codes (exact substring checks)
+  and at 100K reuses the prefix to ask the meeting room (cached-prefix retrieval).
+  Actual `prompt_tokens` come from server usage; nominal sizes are approximate.
+
+### 3.5 Concurrent full-KV soak (`soak-full-kv.json`)
+
+8 concurrent requests, each generated ~1,048,576 tokens with a unique vault code near the end,
+`max_tokens=256` (reasoning is always on, so 256 lets the answer surface), `request_timeout_s`
+18000 (5 h). Sum of actual `prompt_tokens` is compared against the 10.23M FP8 pool; gate requires
+75-100% fill, exact retrieval in every request, 0 errors, 0 preemptions, and no memory-watchdog
+trip. Optional `soak-c64-kv.json`: 64 concurrent × 131K tokens (~same 8.4M token fill) to
+exercise `MAX_SEQS=64` and the KV pool concurrently. Long-running; detach with `setsid nohup`.
+
+### 3.6 Exact greedy parity (`parity-gold.json`)
+
+Greedy (`temperature=0.0`, `seed=20261219`, `reasoning_effort=low`) on 4 short gold prompts
+(gold code merge_intervals, prose RAM/VRAM 3 bullets, tool calculator, multi-turn retry) plus
+longer gold prompts (4K code with `PARITY_TOKEN`, 8K prose with codename) plus the four
+`long_prompts` (4K code, 4K prose, 3K tool log, 4K multi-turn notes). Exact comparison on
+`content`, `tool_calls`, `finish_reason`, `completion_tokens`; hashes recorded for both content
+and reasoning. Capture a baseline reference **once** before testing kernels/config candidates:
+
+```bash
+python3 scripts/bench_muse.py run configs/parity-gold.json \
+  --capture-ref results/greedy_ref_opt5a.json
+```
+
+Then compare any candidate:
+
+```bash
+python3 scripts/bench_muse.py run configs/parity-gold.json \
+  --ref results/greedy_ref_opt5a.json
+```
+
+If a parity mismatch occurs after a kernel/spec change, compare logits/top-2 at the first
+divergence before declaring a bug (skill methodology); tie-level numerical divergence is
+expected occasionally across different M-row kernels.
+
+### 3.7 Memory watchdog (`scripts/mem_spark.sh`)
+
+Every config runs `bash scripts/mem_spark.sh host` every 2 s; it prints
+`MemTotal - MemAvailable` from `/proc/meminfo`. `cap_gib=110` means `MemAvailable` below
+~11.6 GiB trips the watchdog, sets `MEM_CAP`, aborts in-flight streams, and fails the run.
+Recipe steady `MemAvailable` under C64/500K is ~17 GiB; startup guard in `start.sh` requires
+`MEM_FRAC*121.6 + 6 GiB` free. Run the harness **on the Spark host**; if run from the local
+Mac against a remote URL, the host probe would read the wrong machine. `container` mode
+(`mem_spark.sh container muse-glimmer`) is diagnostic only on GB10 unified memory because
+cgroups do not see all GPU allocations.
+
+---
+
+## 4. Muse quirk handling (vLLM)
+
+Measured in the recipe's `bench/quirks.py` (`results/quirks_final.json`); the adapted harness
+encodes these rules:
+
+| Request option | Observed behavior | Harness handling |
+|---|---|---|
+| `reasoning_effort: "low"` | Fast, short reasoning (~64 tokens; 1.4 s for 17×23) | All configs default `reasoning_effort: "low"` (in `extra_body` too) |
+| Omitting `reasoning_effort` | Defaults to longest setting (`xhigh`; ~421 tokens, 10.3 s) | Never omit; `Server` injects low if absent |
+| `"none"`, `"minimal"` | HTTP 400 (`Expected one of: low, medium, high, xhigh`) | Never send; quirks probe verifies 400 |
+| `"LOW"` wrong case | HTTP 400 validation error (schema literal error) | Use lowercase only |
+| `chat_template_kwargs: {"enable_thinking": false}` | Ignored; model still reasons | Do not use; use `reasoning_effort: low` |
+| `tool_choice: "none"` with `tools` | Still writes a tool call | Remove `tools` instead; harness never sends `tool_choice` |
+| named `tool_choice` / `"required"` | Not enforced by vLLM on Muse | Harness passes `tools` only; checks returned `tool_calls` |
+| `response_format` json_object / json_schema | Not enforced on vLLM (SGLang enforces json_schema) | Ask for JSON in the prompt; strip fences in checks; harness never relies on `response_format` |
+| `usage.completion_tokens_details.reasoning_tokens` | Always 0 | Measure reasoning via `reasoning_chars` from stream deltas; `completion_tokens` includes reasoning |
+| Answer/reasoning fields | Answer in `message.content`, reasoning in `message.reasoning` | Stream parser reads both `reasoning` and `reasoning_content` |
+| `stop` sequences | Can truncate answers mid-number (probe `stop ['5']`) | Harness sends no `stop` |
+| Auth | None; `start.sh` binds `0.0.0.0:8806` | Default `127.0.0.1:8806`, no auth headers; keep on private network |
+| Streaming/spec tokens | Multiple tokens per SSE chunk | Token counts always from `usage`; acceptance/step from `/metrics` deltas |
+
+Quirks probe section (`"quirks": {...}` in a config or `bench_muse.py run ... --only quirks`)
+verifies the hard contract (low works, invalid efforts 400) and records the known
+non-enforced options informationally.
+
+---
+
+## 5. Exact commands (once Muse server is healthy on `127.0.0.1:8806`)
+
+Run from the control-plane directory on the Spark (sync/copy `control-plane/` to
+`~/glimmer-ultimate-spark/control-plane` first; local path is
+`/Users/jojo/code/glimmer-ultimate-spark/control-plane`). **Do not run until the operator has
+swapped Qwen4 and the server is up.** The harness never starts/stops anything.
+
+```bash
+cd ~/glimmer-ultimate-spark/control-plane   # Spark target
+# local workspace equivalent: cd /Users/jojo/code/glimmer-ultimate-spark/control-plane
+
+# 0. Offline sanity (safe locally, no server contact)
+python3 scripts/ceiling.py configs/ceiling-muse-gb10.json
+python3 scripts/ceiling_muse.py configs/ceiling-muse-gb10.json
+python3 scripts/bench_muse.py validate configs/baseline-c1.json
+python3 scripts/gate_runner.py --plan configs/gate-all.json --dry-run
+
+# 1. Health / model presence (read-only; no server start)
+python3 - <<'PY'
+import json, urllib.request
+d = json.load(urllib.request.urlopen("http://127.0.0.1:8806/v1/models", timeout=15))
+print([m["id"] for m in d["data"]])
+PY
+
+# 2. Capture the greedy parity reference ONCE on the baseline/default recipe
+python3 scripts/bench_muse.py run configs/parity-gold.json \
+  --capture-ref results/greedy_ref_opt5a.json
+
+# 3. Deterministic C1 baseline (target >=80 tok/s OR <=78 ms/step)
+python3 scripts/bench_muse.py run configs/baseline-c1.json \
+  --out results/baseline-c1.json
+
+# 4. C1/C4/C32/C64 capacity sweep (errors=0, preemptions=0)
+python3 scripts/bench_muse.py run configs/capacity-sweep.json \
+  --out results/capacity-sweep.json
+
+# 5. Long realistic prompts + cold/cached prefill + 8K/32K/64K/100K needles
+python3 scripts/bench_muse.py run configs/prefill-needles.json \
+  --out results/prefill-needles.json
+
+# 6. Full fast-gate plan (baseline + capacity + prefill/needles + parity compare)
+python3 scripts/gate_runner.py --plan configs/gate-all.json
+#    On the very first baseline pass, gate_runner can also capture parity:
+# python3 scripts/gate_runner.py --plan configs/gate-all.json \
+#   --capture-parity results/greedy_ref_opt5a.json
+
+# 7. Full-KV soak — long (hours); run detached, do not force-kill server
+setsid nohup python3 scripts/bench_muse.py run configs/soak-full-kv.json \
+  --out results/soak-full-kv.json > results/soak-full-kv.log 2>&1 < /dev/null &
+disown
+# Optional C64 64x131K soak:
+setsid nohup python3 scripts/bench_muse.py run configs/soak-c64-kv.json \
+  --out results/soak-c64-kv.json > results/soak-c64-kv.log 2>&1 < /dev/null &
+disown
+# Or run all stages including soaks via gate_runner (foreground or detached):
+# setsid nohup python3 scripts/gate_runner.py --plan configs/gate-all.json --include-soak \
+#   > results/gate-all.log 2>&1 < /dev/null & disown
+
+# 8. Inspect ledger/results
+python3 scripts/bench_muse.py show
+cat results/baseline-c1.json | python3 -m json.tool | head -80
+```
+
+For A/B hill-climbing once baseline gates pass (one change per config, interleaved controls
+`ctl cand ctl`):
+
+```bash
+# create configs/cand-*.json from the current best; queue serializes GPU runs
+scripts/queue.sh baseline-c1 cand-opt5b baseline-c1
+# long-context or soak flags:
+BENCH_FLAGS="--only prefill,needles" scripts/queue.sh prefill-needles prefill-needles-cand prefill-needles
+```
+
+What to run first after a candidate wins: repeat C1/control comparison, then the full
+`gate_runner.py --plan configs/gate-all.json` (includes parity compare), then soak if KV or
+concurrency changed. Run `parity-gold` with `--ref results/greedy_ref_opt5a.json` for every
+change claiming losslessness.
+
+---
+
+## 6. Experiment log (to be filled by runs)
+
+The skill requires every experiment, including failures, to be logged here. **No experiments
+have been run yet** (server not started; ledger empty). Reference values in `THEORY.md` are
+from the upstream recipe, not from this Spark.
+
+| # | Date | Config / one change | C1 tok/s (ms/step, accept) | C32/C64 tok/s | Prefill/needles | Parity | Mem peak/avail | Verdict + reason |
+|---|---|---|---|---|---|---|---|---|
+| 0 | 2026-12-19 | Baseline Opt5a recipe (to run) | pending | pending | pending | ref pending | pending | pending server swap |
+| — | | | | | | | | |
+
+Log every run from `ledger.jsonl` plus `results/*.json`; record failures and rejected levers
+with the reason (skill ground rule 9). When three consecutive levers land inside ±5-10% noise,
+write a **STATUS / plateau** section here: best numbers vs baseline vs ceiling, limiting
+evidence, ranked remaining levers with estimated cost.
+
+### Candidate levers (after baseline, ordered by expected value; one change per config)
+
+1. **Verify default recipe is active:** check `/metrics`, startup log `non-default args`,
+   `CACHE_TAG=opt5a`, `SPEC_K=15`, `MAX_SEQS=64`, `MAX_BATCHED=8192`, `MEM_FRAC=0.84`,
+   `TRITON_ATTN`, adaptive verification, Humming kernels. A missing overlay/flags is a
+   regression vs README.
+2. **C1 step-time overhead:** 80.41 ms deterministic vs 73.58 ms floor (~6.83 ms gap):
+   inspect `ms/step` vs accept_len; check CUDA graph sizes include batch 1/2; kernel backend
+   (`Humming` W4A16/W4A4 vs `FlashInfer CUTLASS` W4A4 / Marlin); keep C1/C2 full k=15
+   adaptive fast-path. Any kernel change must pass greedy parity.
+3. **Draft length / adaptive verification sweep:** `SPEC_K=15` is default; `k=7` was slower
+   upstream, adaptive trims at C4+. Sweep only with isolated `CACHE_TAG` per `SPEC_K` (stale
+   compile cache failure observed).
+4. **Concurrency / KV:** `Opt5b` (`KV=int4_per_token_head DRAFT_KV=fp8`) gives 17.52M pool but
+   slower prefill/tool TTFT and is a labelled lossy trade; needs needles + parity? (KV dtype
+   trade is lossy; flag it). `MAX_BATCHED=8192` chosen to free ~374K KV tokens vs 16384 with
+   identical TRITON_ATTN TTFT; test 16384 only if concurrency wins and memory allows.
+5. **Long-context prefill:** `Opt1` (`ADAPTIVE_VERIFY=0 ATTN_BACKEND=FLASHINFER CACHE_TAG=fi`)
+   cuts 100K cold TTFT 72.36 s → 51.03 s but reduces C32 concurrency and KV to 9.06-9.71M;
+   keep default TRITON_ATTN unless long-context workload dominates. Never mix backends without
+   isolated cache tags.
+6. **SGLang fallback:** 155 s boot, 24/24 suite pass (structured json_schema works there),
+   but ~2× slower prefill, 11× slower cached prefix, ~2× slower C32; only a fallback.
+
+---
+
+## 7. Gaps / limitations in the skill harness adaptation
+
+1. **Stock `ceiling.py` models iterative drafters, not DFlash-2 block drafting.**
+   It charges `drafts × draft_bytes` per target step; DFlash-2 reads the 1.870 GB drafter once
+   per step regardless of `k=15`. Our `configs/ceiling-muse-gb10.json` encodes one block draft
+   as `"drafts": 1` in stock `ceiling.py`; `scripts/ceiling_muse.py` computes the direct
+   formula explicitly. Stock `ceiling.py`'s concurrency formula (`draft_bytes × n`) is not
+   valid for batched block draft, so we do not use it for C32/C64; those are recipe capacity
+   targets.
+2. **Stock prefill ceiling uses a single uniform peak and no sliding-window attention.**
+   Muse has 13 global + 39 SWA layers and mixed NVFP4/BF16/FP8 work. `ceiling_muse.py` adds
+   SWA and a mixed-precision practical model; compute peak was not measured on this Spark
+   (Qwen4 active), so prefill ceilings are explicitly model assumptions. Run a real
+   bandwidth/GEMM probe when the GPU is idle and refine `THEORY.md`.
+3. **Stock `kv_bytes_per_token` is linear-only.** Hybrid SWA fixed window, block padding and
+   draft KV are not expressible. Stock print `1.74 GB per 256K stream` is global-layer-only;
+   actual pool effective 7,177 B/token; theoretical 1M stream 6.50 GiB + 39 MiB SWA. Use the
+   recipe pool counts for capacity.
+4. **Stock `bench.py` is not Muse-aware.** It defaults to port 8000/model `my-model`/no
+   reasoning_effort, does not expose ms/step from spec-decode counters, has one concurrency
+   level, no cached-prefill/needle-list/soak/parity/quirks, and does not parse `reasoning`
+   fields. `scripts/bench_muse.py` adapts all of these for the Muse server defaults.
+5. **Unified-memory watchdog adaptation.** Stock `mem.sh` handles discrete NVIDIA and Intel/AMD
+   DRM unified memory; GB10 NVIDIA unified memory needs host `/proc/meminfo` pressure or
+   NVIDIA accounting. `scripts/mem_spark.sh host` uses `MemTotal - MemAvailable` (cap 110 GiB);
+   container mode is approximate. The probe must run on the Spark host. Verify on first boot
+   that `MemAvailable` steady is ~17 GiB and that the cap trips as intended.
+6. **No server launch/stop in the harness.** Skill examples include optional `launch`/`stop`
+   commands for self-managed servers; we intentionally do not implement or call them to honor
+   the non-disruptive constraint and avoid touching Qwen4. Server lifecycle stays with the
+   operator/BaseSetup start script. Configs assume `127.0.0.1:8806` and no auth.
+7. **No baseline or gate run has been performed.** The server is not started; ledger is empty;
+   parity reference `results/greedy_ref_opt5a.json` does not exist yet and must be captured on
+   the first healthy baseline boot. All recipe numbers are upstream; actual this-Spark numbers
+   may differ due to clocks/thermal state, model revision or base script changes.
+8. **64K and 4K targets are extrapolated.** Upstream measured 8K/32K/100K/500K needles and
+   prefill; 64K prefill/needle TTFT target 40 s is derived from the linear model and should be
+   recalibrated after the first baseline. 4K prefill target 3.0 s is also extrapolated.
+9. **C32/C64 gate protocol differs slightly from upstream sweep.** Upstream used
+   `max_tokens=2048`, 30 s windows, 14 levels; our capacity gate uses `max_tokens=512`
+   (per prompt entry; workloads are 512/256), 8/15/15 s windows and 4 workloads to keep gate
+   runtime bounded. If a capacity number is borderline, rerun with upstream parameters.
+10. **Spec metrics dependency.** Acceptance/step time requires vLLM metrics names
+    `vllm:spec_decode_num_draft_tokens_total`, `vllm:spec_decode_num_accepted_tokens_total`,
+    `vllm:generation_tokens_total`, `vllm:prefix_cache_hits_total`,
+    `vllm:num_preemptions_total`. If the pinned nightly changes names, harness sets
+    `NO_SPEC_METRICS` and fails C1 step gate; inspect `/metrics` once server is up.
+11. **Memory arithmetic reconciliation.** Requested ledger lists OS ~24 GiB at
+    `MEM_FRAC=0.84`, but strict arithmetic gives 19.46 GiB outside vLLM budget at 0.84; the
+    24.33 GiB OS/headroom figure is from the `MEM_FRAC=0.80` boot (`kv_pool.json`). Both are
+    documented in `THEORY.md`; confirm actual `MemAvailable` on the next Spark boot.
+12. **Vision gate not included.** The skill's publishing checklist says to check vision when
+    the model supports it; Muse has image/video input and the recipe has image tests in
+    `bench/suite.py`. The assignment's gate list does not require vision, so the control-plane
+    prompt suite is text/tool/multi-turn only. If publishing, add a vision gate using
+    `assets/shapes.png` and `assets/receipt.png` (or copy them into control-plane/assets).
+13. **Exact parity scope.** Parity compares final content/tool calls/finish/completion tokens,
+    not per-token logits. If a lossless kernel change diverges, use logprobs/top-2 analysis at
+    the first divergence before judging; current harness records reasoning/content hashes but
+    not logits.
+14. **Network/auth/security.** No auth is assumed; `start.sh` binds `0.0.0.0:8806` upstream.
+    The control-plane should be run on a private network; no credentials are handled or stored.
+    `bench_muse.py` does not print secrets or write outside control-plane except configured
+    result/ledger paths.
+15. **Prompt-suite token sizing.** Generated needle/prefill/long docs use word-count
+    approximation (similar to upstream `suite.py`); actual `prompt_tokens` from server usage is
+    authoritative and reported. 64K nominal may land ~67K actual; targets are on actual TTFT.
+16. **No control-plane server sync performed.** This workspace contains the files; syncing to
+    `gn100-407a.local:~/glimmer-ultimate-spark/control-plane` and starting/qualifying the
+    Muse server after the Qwen4 swap are operator/Main actions. The server recipe launch
+    (`scripts/start-glimmer-spark.sh` from BaseSetup) may land with different defaults; verify
+    its startup log before running gates.

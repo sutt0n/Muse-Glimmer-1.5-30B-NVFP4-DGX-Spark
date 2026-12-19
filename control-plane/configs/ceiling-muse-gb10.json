@@ -1,0 +1,114 @@
+{
+  "bandwidth_gbs": 230.3,
+  "peak_tflops": 509.5,
+  "mfu": 0.5,
+  "dense_gb": 15.052,
+  "experts_gb": 0,
+  "top_k": 0,
+  "n_experts": 0,
+  "lm_head_gb": 0,
+  "active_params_b": 23.746,
+  "attn_layers": 13,
+  "attn_heads": 32,
+  "head_dim": 128,
+  "kv_bytes_per_token": 6656,
+  "draft_layer_gb": 1.87,
+  "draft_head_gb": 0,
+  "spec": [
+    {"drafts": 0, "accept": 1.0},
+    {"drafts": 1, "accept": 4.48},
+    {"drafts": 1, "accept": 4.92},
+    {"drafts": 1, "accept": 5.878},
+    {"drafts": 1, "accept": 6.11},
+    {"drafts": 1, "accept": 6.71},
+    {"drafts": 1, "accept": 7.35}
+  ],
+  "contexts": [8192, 32768, 65536, 100000, 1048576],
+  "concurrency": [1],
+  "muse": {
+    "hardware": "NVIDIA DGX Spark GB10 (sm_121), 48 SMs, 24 MiB L2, 121.63 GiB unified LPDDR5X",
+    "target_bytes_gb": 15.052,
+    "drafter_bytes_gb": 1.87,
+    "recipe_floor_ms_step": 73.58,
+    "spec_k": 15,
+    "accept_lengths": [1.0, 4.48, 4.92, 5.878, 6.11, 6.18, 6.71, 7.35],
+    "c1_target_tps": 80.0,
+    "c1_target_ms_step": 78.0,
+    "det_opt5a_tps": 76.0,
+    "det_opt5a_ms_step": 80.41,
+    "det_opt5a_accept_len": 6.11,
+    "suite_opt5a_ms_step": 79.58,
+    "prefill": {
+      "active_params_b": 23.746,
+      "mlp_params_b": 20.733,
+      "attn_proj_params_b": 3.013,
+      "swa_layers": 39,
+      "swa_window": 2048,
+      "nvfp4_peak_tflops": 509.5,
+      "bf16_peak_tflops": 128.4,
+      "fp8_peak_tflops": 255.0,
+      "mfu": 0.5,
+      "lengths": [4096, 8192, 32768, 65536, 100000, 500000, 1048576],
+      "measured_prefill": {
+        "8192": 2351.8,
+        "32768": 2041.0,
+        "100000": 1425.4,
+        "500000": 507.2
+      },
+      "measured_ttft_s": {
+        "8192": 3.584,
+        "32768": 16.204,
+        "100000": 72.357,
+        "500000": 1014.486
+      },
+      "measured_cached_ttft_s": 0.648,
+      "measured_opt1_100k_ttft_s": 51.03,
+      "measured_baseline_500k_ttft_s": 565.8
+    },
+    "kv_memory": {
+      "pool_tokens_fp8": 10233645,
+      "pool_gib": 68.4,
+      "pool_tokens_opt": 17522471,
+      "max_len": 1048576,
+      "global_layers": 13,
+      "swa_layers": 39,
+      "kv_heads": 2,
+      "head_dim": 128,
+      "swa_window": 2048
+    },
+    "memory": {
+      "total_gib": 121.63,
+      "mem_frac": 0.84,
+      "weights_runtime_gib": 24.7,
+      "act_graph_gib": 8.31,
+      "os_gib_at_080": 24.33,
+      "headroom_gib_at_084": 19.46,
+      "mem_available_under_load_gib": 17.0
+    },
+    "startup": {
+      "model_load_gib": 18.48,
+      "nvme_gbs": 6.3,
+      "warm_boot_s": 347,
+      "first_boot_s": 558,
+      "worker_startup_s": 227.7,
+      "load_s": 4.9,
+      "compile_s": 1.0,
+      "jit_s": 8.6,
+      "cuda_graphs_s": 13.7
+    },
+    "capacity": {
+      "c4": {
+        "code": {"total_tps": 334.9, "per_stream_tps": 97.7, "ttft_s": 0.40},
+        "prose": {"total_tps": 113.6, "per_stream_tps": 29.8, "ttft_s": 0.41}
+      },
+      "c32": {
+        "code": {"total_tps": 1128.1, "per_stream_tps": 41.9, "ttft_s": 1.26},
+        "prose": {"total_tps": 515.3, "per_stream_tps": 16.2, "ttft_s": 2.58}
+      },
+      "c64": {
+        "code": {"total_tps": 1273.4, "per_stream_tps": 27.3, "ttft_s": 5.06},
+        "prose": {"total_tps": 762.9, "per_stream_tps": 12.2, "ttft_s": 4.77}
+      }
+    }
+  }
+}

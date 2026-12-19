@@ -1,0 +1,379 @@
+{
+  "version": 1,
+  "description": "Realistic prompt suite and parity prompts for Muse Glimmer 1.5 30B (vLLM, DGX Spark GB10). Reasoning is always on; use reasoning_effort=low. vLLM does not enforce response_format or tool_choice on this model: ask for JSON in the prompt and remove tools instead of tool_choice=none.",
+  "tool_defs": {
+    "get_weather": {
+      "type": "function",
+      "function": {
+        "name": "get_weather",
+        "description": "Get the current weather for a city.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "city": {
+              "type": "string"
+            },
+            "unit": {
+              "type": "string",
+              "enum": [
+                "c",
+                "f"
+              ]
+            }
+          },
+          "required": [
+            "city"
+          ]
+        }
+      }
+    },
+    "calculator": {
+      "type": "function",
+      "function": {
+        "name": "calculator",
+        "description": "Evaluate an arithmetic expression exactly.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "expression": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "expression"
+          ]
+        }
+      }
+    },
+    "get_time": {
+      "type": "function",
+      "function": {
+        "name": "get_time",
+        "description": "Get the current time in a timezone.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "tz": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "tz"
+          ]
+        }
+      }
+    },
+    "search_web": {
+      "type": "function",
+      "function": {
+        "name": "search_web",
+        "description": "Search the web.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "query": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "query"
+          ]
+        }
+      }
+    }
+  },
+  "short_prompts": [
+    {
+      "id": "code_lru_cache",
+      "category": "code",
+      "max_tokens": 1024,
+      "messages": [
+        {
+          "role": "user",
+          "content": "Write a Python class LRUCache(capacity) with get(key) (returns -1 if missing) and put(key, value), O(1) operations using OrderedDict, plus 3 pytest tests. Code only."
+        }
+      ]
+    },
+    {
+      "id": "code_debug_retry",
+      "category": "code",
+      "max_tokens": 1024,
+      "messages": [
+        {
+          "role": "user",
+          "content": "This Python retry helper has a bug: it swallows a KeyboardInterrupt and never retries on the final attempt. Fix it and return the corrected code only.\n\n```python\ndef retry(fn, attempts=3, delay=1.0):\n    for i in range(attempts):\n        try:\n            return fn()\n        except Exception:\n            if i == attempts:\n                raise\n            time.sleep(delay)\n```"
+        }
+      ]
+    },
+    {
+      "id": "prose_tcp_350w",
+      "category": "prose",
+      "max_tokens": 1024,
+      "messages": [
+        {
+          "role": "user",
+          "content": "Explain how TCP congestion control works (slow start, congestion avoidance, fast retransmit) in about 350 words for a junior engineer."
+        }
+      ]
+    },
+    {
+      "id": "prose_compare_databases",
+      "category": "prose",
+      "max_tokens": 1024,
+      "messages": [
+        {
+          "role": "user",
+          "content": "Compare B-trees and LSM-trees for a write-heavy database workload. Use a short markdown table and give a recommendation."
+        }
+      ]
+    },
+    {
+      "id": "tool_weather_atlanta",
+      "category": "tool",
+      "max_tokens": 256,
+      "tool_names": [
+        "get_weather"
+      ],
+      "messages": [
+        {
+          "role": "user",
+          "content": "What's the weather in Atlanta right now, in Fahrenheit? Use the get_weather tool."
+        }
+      ]
+    },
+    {
+      "id": "tool_calc_expression",
+      "category": "tool",
+      "max_tokens": 256,
+      "tool_names": [
+        "calculator"
+      ],
+      "messages": [
+        {
+          "role": "user",
+          "content": "What is 48213 * 977? Use the calculator tool to be exact."
+        }
+      ]
+    },
+    {
+      "id": "multi_turn_code_review",
+      "category": "multi_turn",
+      "max_tokens": 256,
+      "messages": [
+        {
+          "role": "user",
+          "content": "Review this Python function for bugs:\n```python\ndef dedupe(xs):\n    seen = []\n    out = []\n    for x in xs:\n        if x not in seen:\n            seen.append(x)\n            out.append(x)\n    return out\n```"
+        },
+        {
+          "role": "assistant",
+          "content": "The function preserves order and returns unique elements, but `x not in seen` scans a list, making it O(n^2). Use a set for O(1) membership while preserving first-seen order."
+        },
+        {
+          "role": "user",
+          "content": "Good. Rewrite it with a set and keep it as one function. Code only."
+        }
+      ]
+    },
+    {
+      "id": "multi_turn_spec_change",
+      "category": "multi_turn",
+      "max_tokens": 256,
+      "messages": [
+        {
+          "role": "user",
+          "content": "Propose a retry policy for a CLI HTTP client: maximum attempts, base delay, and backoff strategy."
+        },
+        {
+          "role": "assistant",
+          "content": "Use 3 attempts total with a 2 second fixed delay between attempts, and fail immediately on 4xx responses."
+        },
+        {
+          "role": "user",
+          "content": "Change it to 5 attempts total with capped exponential backoff starting at 0.5 seconds and a maximum delay of 8 seconds. Reply with the updated policy in exactly 4 bullets."
+        }
+      ]
+    }
+  ],
+  "workloads": {
+    "code": {
+      "category": "code",
+      "max_tokens": 512,
+      "messages": [
+        {
+          "role": "user",
+          "content": "Write a Python class LRUCache(capacity) with get(key) and put(key, value), O(1) operations using OrderedDict, plus 5 pytest tests. Code only."
+        }
+      ]
+    },
+    "prose": {
+      "category": "prose",
+      "max_tokens": 512,
+      "messages": [
+        {
+          "role": "user",
+          "content": "Explain how TCP congestion control works (slow start, congestion avoidance, fast retransmit) in about 350 words for a junior engineer."
+        }
+      ]
+    },
+    "tool": {
+      "category": "tool",
+      "max_tokens": 256,
+      "tool_names": [
+        "get_weather"
+      ],
+      "messages": [
+        {
+          "role": "user",
+          "content": "What's the weather in Atlanta right now, in Fahrenheit? Use the get_weather tool."
+        }
+      ]
+    },
+    "multi_turn": {
+      "category": "multi_turn",
+      "max_tokens": 256,
+      "messages": [
+        {
+          "role": "user",
+          "content": "Propose a retry policy for a CLI HTTP client: maximum attempts, base delay, and backoff strategy."
+        },
+        {
+          "role": "assistant",
+          "content": "Use 3 attempts total with a 2 second fixed delay between attempts, and fail immediately on 4xx responses."
+        },
+        {
+          "role": "user",
+          "content": "Change it to 5 attempts total with capped exponential backoff starting at 0.5 seconds and a maximum delay of 8 seconds. Reply with the updated policy in exactly 4 bullets."
+        }
+      ]
+    }
+  },
+  "long_prompts": [
+    {
+      "id": "long_code_review",
+      "category": "code",
+      "doc_tokens": 4096,
+      "seed": 1101,
+      "insert_text": "# ANSWER_CODE: 7391",
+      "insert_depth": 0.66,
+      "max_tokens": 512,
+      "instruction": "The code file above contains a comment line starting with `# ANSWER_CODE:`. Read the whole file and reply with only the numeric value on that line.",
+      "expected_substring": "7391"
+    },
+    {
+      "id": "long_prose_report",
+      "category": "prose",
+      "doc_tokens": 4096,
+      "seed": 1102,
+      "insert_text": "The primary risk is KV cache fragmentation.",
+      "insert_depth": 0.72,
+      "max_tokens": 512,
+      "instruction": "The technical report above names one primary risk. What is that primary risk? Reply with the exact phrase only.",
+      "expected_substring": "KV cache fragmentation"
+    },
+    {
+      "id": "long_tool_logs",
+      "category": "tool",
+      "doc_tokens": 3072,
+      "seed": 1103,
+      "insert_text": "INFO weather_probe requested_city=Atlanta units=fahrenheit source=current",
+      "insert_depth": 0.58,
+      "max_tokens": 512,
+      "tool_names": [
+        "get_weather"
+      ],
+      "instruction": "Using the get_weather tool, fetch the current weather in Atlanta in Fahrenheit. The operations log above is context only.",
+      "expect_tool_name": "get_weather"
+    },
+    {
+      "id": "long_multi_turn_notes",
+      "category": "multi_turn",
+      "doc_tokens": 4096,
+      "seed": 1104,
+      "insert_text": "Escalation contact: Morgan Lee.",
+      "insert_depth": 0.7,
+      "max_tokens": 512,
+      "instruction": "What escalation contact is named in the meeting notes above? Reply with just the name.",
+      "expected_substring": "Morgan Lee",
+      "wraps_multi_turn": true
+    }
+  ],
+  "gold_prompts": [
+    {
+      "id": "gold_code_merge_intervals",
+      "category": "code",
+      "max_tokens": 256,
+      "messages": [
+        {
+          "role": "user",
+          "content": "Write a Python function merge_intervals(intervals) that merges overlapping or touching [start, end] pairs and returns the merged list sorted by start. Code only."
+        }
+      ]
+    },
+    {
+      "id": "gold_prose_ram_vram",
+      "category": "prose",
+      "max_tokens": 256,
+      "messages": [
+        {
+          "role": "user",
+          "content": "Explain the difference between RAM and VRAM as exactly 3 bullet points starting with '- '. No intro, no outro."
+        }
+      ]
+    },
+    {
+      "id": "gold_tool_calc",
+      "category": "tool",
+      "max_tokens": 256,
+      "tool_names": [
+        "calculator"
+      ],
+      "messages": [
+        {
+          "role": "user",
+          "content": "What is 48213 * 977? Use the calculator tool to be exact."
+        }
+      ]
+    },
+    {
+      "id": "gold_multi_turn_retry",
+      "category": "multi_turn",
+      "max_tokens": 256,
+      "messages": [
+        {
+          "role": "user",
+          "content": "Propose a retry policy for a CLI HTTP client in two sentences."
+        },
+        {
+          "role": "assistant",
+          "content": "Use 3 attempts total with a 2 second fixed delay and fail immediately on 4xx responses."
+        },
+        {
+          "role": "user",
+          "content": "Rewrite that policy with 5 attempts and capped exponential backoff from 0.5 seconds to 8 seconds."
+        }
+      ]
+    },
+    {
+      "id": "gold_long_4k",
+      "category": "code",
+      "doc_tokens": 4096,
+      "seed": 4242,
+      "insert_text": "# PARITY_TOKEN: 8642",
+      "insert_depth": 0.61,
+      "max_tokens": 256,
+      "instruction": "Read the code file above and reply with the numeric value after PARITY_TOKEN. Output only the number.",
+      "expected_substring": "8642"
+    },
+    {
+      "id": "gold_long_8k",
+      "category": "prose",
+      "doc_tokens": 8192,
+      "seed": 4343,
+      "insert_text": "The deployment codename is Northstar.",
+      "insert_depth": 0.77,
+      "max_tokens": 256,
+      "instruction": "What is the deployment codename mentioned in the report above? Output only the codename.",
+      "expected_substring": "Northstar"
+    }
+  ]
+}

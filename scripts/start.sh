@@ -33,6 +33,7 @@
 #   KERNEL_CONFIG=         JSON passed to --kernel-config (default: Humming NVFP4 W4A16 + W4A4)
 #   COMPILATION_CONFIG=    JSON passed to --compilation-config (default: 14 CUDA graph sizes + fuse_norm_quant)
 #   CACHE_TAG=opt5a        optional suffix for VLLM_CACHE_ROOT to isolate incompatible compile caches
+#   PYTORCH_CUDA_ALLOC_CONF= optional value passed into the container (e.g. expandable_segments:True)
 #   CACHE_DIR=<repo>/cache mounted as /root/.cache (torch.compile, Triton, FlashInfer JIT)
 #   WAIT=1                 wait until /v1/models answers
 set -euo pipefail
@@ -90,6 +91,7 @@ COMMON=(--name "$NAME" --gpus all --ipc=host --network host
         -v "$CACHE_DIR:/root/.cache"
         -e HF_HUB_OFFLINE=1 -e TRANSFORMERS_OFFLINE=1
         -e VLLM_CACHE_ROOT="/root/.cache/$CACHE_DIR_NAME")
+[ -n "${PYTORCH_CUDA_ALLOC_CONF:-}" ] && COMMON+=(-e "PYTORCH_CUDA_ALLOC_CONF=$PYTORCH_CUDA_ALLOC_CONF")
 # ^ One vLLM torch.compile cache per draft length + optional CACHE_TAG. vLLM's compile cache key does not
 #   include num_speculative_tokens or every kernel/overlay change: isolating prevents stale AOT failures.
 

@@ -1,0 +1,29 @@
+{
+  "name": "baseline-c1-deterministic",
+  "base_url": "http://127.0.0.1:8806",
+  "model": "muse-glimmer-1.5-30b",
+  "reasoning_effort": "low",
+  "extra_body": {"reasoning_effort": "low"},
+  "temperature": 0.0,
+  "seed": 0,
+  "spec_k": 15,
+  "prompt_suite": "prompts/muse_prompts.json",
+  "ledger": "ledger.jsonl",
+  "results_dir": "results",
+  "request_timeout_s": 900,
+  "health_timeout_s": 30,
+  "require_ac": true,
+  "memory": {
+    "cap_gib": 110.0,
+    "probe": ["bash", "scripts/mem_spark.sh", "host"],
+    "interval_s": 2.0,
+    "total_gib": 121.63
+  },
+  "c1": {
+    "prompt_set": "short_prompts",
+    "reps": 1,
+    "temperature": 0.0,
+    "seed": 0,
+    "targets": {"min_median_tps": 80.0, "max_median_ms_step": 78.0}
+  }
+}

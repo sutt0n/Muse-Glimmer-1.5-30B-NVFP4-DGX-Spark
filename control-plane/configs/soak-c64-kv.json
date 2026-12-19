@@ -1,0 +1,32 @@
+{
+  "name": "soak-c64-kv-64x131k",
+  "base_url": "http://127.0.0.1:8806",
+  "model": "muse-glimmer-1.5-30b",
+  "reasoning_effort": "low",
+  "extra_body": {"reasoning_effort": "low"},
+  "temperature": 0.0,
+  "seed": 0,
+  "spec_k": 15,
+  "prompt_suite": "prompts/muse_prompts.json",
+  "ledger": "ledger.jsonl",
+  "results_dir": "results",
+  "request_timeout_s": 18000,
+  "health_timeout_s": 30,
+  "require_ac": true,
+  "memory": {
+    "cap_gib": 110.0,
+    "probe": ["bash", "scripts/mem_spark.sh", "host"],
+    "interval_s": 2.0,
+    "total_gib": 121.63
+  },
+  "soak": {
+    "concurrency": 64,
+    "context_tokens": 131072,
+    "max_tokens": 256,
+    "temperature": 0.0,
+    "request_timeout_s": 18000,
+    "pool_tokens_fp8": 10233645,
+    "min_fill_pct": 75.0,
+    "max_fill_pct": 100.0
+  }
+}
