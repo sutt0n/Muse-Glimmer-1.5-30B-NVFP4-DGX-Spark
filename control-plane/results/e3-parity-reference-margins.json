@@ -1,0 +1,174 @@
+{
+ "base_url": "http://127.0.0.1:8806",
+ "server": "e3-baseline-no-overlay",
+ "reference": "results/greedy_ref_deterministic_cutedsl-b12x.json",
+ "rows": [
+  {
+   "id": "gold_code_merge_intervals",
+   "ref_exact": true,
+   "ref_len": 218,
+   "candidate_len": 256,
+   "candidate_first_divergence_index": 83,
+   "candidate_token_id": 25167,
+   "ref_token_id": 9586,
+   "ref_margin": {
+    "top1_id": 9586,
+    "top1_lp": -0.7850479483604431,
+    "top2_id": 25167,
+    "top2_lp": -0.9100479483604431,
+    "margin": 0.125
+   },
+   "ref_top1_is_token": true,
+   "candidate_token_in_ref_top2": true,
+   "ref_top2_id_is_candidate": true,
+   "tie_policy_eligible": true
+  },
+  {
+   "id": "gold_prose_ram_vram",
+   "ref_exact": true,
+   "ref_len": 147,
+   "candidate_len": 152,
+   "candidate_first_divergence_index": 44,
+   "candidate_token_id": 3815,
+   "ref_token_id": 1829,
+   "ref_margin": {
+    "top1_id": 1829,
+    "top1_lp": -0.7501443028450012,
+    "top2_id": 3815,
+    "top2_lp": -0.9376443028450012,
+    "margin": 0.1875
+   },
+   "ref_top1_is_token": true,
+   "candidate_token_in_ref_top2": true,
+   "ref_top2_id_is_candidate": true,
+   "tie_policy_eligible": false
+  },
+  {
+   "id": "gold_tool_calc",
+   "ref_exact": true,
+   "ref_len": 94,
+   "candidate_len": 94,
+   "candidate_first_divergence_index": 20,
+   "candidate_token_id": 6328,
+   "ref_token_id": 2925,
+   "ref_margin": {
+    "top1_id": 2925,
+    "top1_lp": -0.36250585317611694,
+    "top2_id": 6328,
+    "top2_lp": -1.2375059127807617,
+    "margin": 0.8750000596046448
+   },
+   "ref_top1_is_token": true,
+   "candidate_token_in_ref_top2": true,
+   "ref_top2_id_is_candidate": true,
+   "tie_policy_eligible": false
+  },
+  {
+   "id": "gold_multi_turn_retry",
+   "ref_exact": true,
+   "ref_len": 179,
+   "candidate_len": 255,
+   "candidate_first_divergence_index": 86,
+   "candidate_token_id": 143090,
+   "ref_token_id": 5787,
+   "ref_margin": {
+    "top1_id": 5787,
+    "top1_lp": -0.6061660051345825,
+    "top2_id": 143090,
+    "top2_lp": -0.8561660051345825,
+    "margin": 0.25
+   },
+   "ref_top1_is_token": true,
+   "candidate_token_in_ref_top2": true,
+   "ref_top2_id_is_candidate": true,
+   "tie_policy_eligible": false
+  },
+  {
+   "id": "gold_long_4k",
+   "ref_exact": true,
+   "ref_len": 40,
+   "candidate_len": 29,
+   "candidate_first_divergence_index": 7,
+   "candidate_token_id": 4737,
+   "ref_token_id": 25516,
+   "ref_margin": {
+    "top1_id": 25516,
+    "top1_lp": -1.784252405166626,
+    "top2_id": 8671,
+    "top2_lp": -1.971752405166626,
+    "margin": 0.1875
+   },
+   "ref_top1_is_token": true,
+   "candidate_token_in_ref_top2": false,
+   "ref_top2_id_is_candidate": false,
+   "tie_policy_eligible": false
+  },
+  {
+   "id": "gold_long_8k",
+   "ref_exact": true,
+   "ref_len": 34,
+   "candidate_len": 34,
+   "candidate_first_divergence_index": null,
+   "candidate_token_id": null,
+   "ref_token_id": null
+  },
+  {
+   "id": "long_code_review",
+   "ref_exact": true,
+   "ref_len": 30,
+   "candidate_len": 30,
+   "candidate_first_divergence_index": null,
+   "candidate_token_id": null,
+   "ref_token_id": null
+  },
+  {
+   "id": "long_prose_report",
+   "ref_exact": true,
+   "ref_len": 55,
+   "candidate_len": 55,
+   "candidate_first_divergence_index": null,
+   "candidate_token_id": null,
+   "ref_token_id": null
+  },
+  {
+   "id": "long_tool_logs",
+   "ref_exact": true,
+   "ref_len": 86,
+   "candidate_len": 90,
+   "candidate_first_divergence_index": 24,
+   "candidate_token_id": 2290,
+   "ref_token_id": 2766,
+   "ref_margin": {
+    "top1_id": 2766,
+    "top1_lp": -0.43753647804260254,
+    "top2_id": 2290,
+    "top2_lp": -1.2500364780426025,
+    "margin": 0.8125
+   },
+   "ref_top1_is_token": true,
+   "candidate_token_in_ref_top2": true,
+   "ref_top2_id_is_candidate": true,
+   "tie_policy_eligible": false
+  },
+  {
+   "id": "long_multi_turn_notes",
+   "ref_exact": true,
+   "ref_len": 46,
+   "candidate_len": 44,
+   "candidate_first_divergence_index": 3,
+   "candidate_token_id": 2991,
+   "ref_token_id": 10691,
+   "ref_margin": {
+    "top1_id": 10691,
+    "top1_lp": -0.646268367767334,
+    "top2_id": 2991,
+    "top2_lp": -1.021268367767334,
+    "margin": 0.375
+   },
+   "ref_top1_is_token": true,
+   "candidate_token_in_ref_top2": true,
+   "ref_top2_id_is_candidate": true,
+   "tie_policy_eligible": false
+  }
+ ]
+}

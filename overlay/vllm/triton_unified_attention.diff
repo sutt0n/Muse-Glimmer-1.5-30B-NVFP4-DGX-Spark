@@ -1,0 +1,19 @@
+--- a/vllm/v1/attention/ops/triton_unified_attention.py
++++ b/vllm/v1/attention/ops/triton_unified_attention.py
+@@ -1302,6 +1302,16 @@
+     BLOCK_M = (
+         16 if num_queries_per_kv <= 16 else triton.next_power_of_2(num_queries_per_kv)
+     )
++    # Muse Glimmer GB10 prefill: GQA 16:1 otherwise forces BLOCK_Q=1.
++    # Keep decode/verify untouched (their max query length is <= 16).
++    if (
++        current_platform.is_cuda()
++        and not is_batch_invariant
++        and head_size == 128
++        and num_queries_per_kv == 16
++        and max_seqlen_q > 32
++    ):
++        BLOCK_M = 64   # BLOCK_Q=4; try 128 (Q=8) as a second variant
+     BLOCK_Q = BLOCK_M // num_queries_per_kv
+ 
+     # Tuned launch parameters; ``None`` lets Triton pick its defaults.

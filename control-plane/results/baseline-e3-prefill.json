@@ -1,0 +1,439 @@
+{
+ "name": "prefill-needles-realistic-long",
+ "time": "2026-12-19T14:18:35",
+ "config": "/home/jojo/glimmer-ultimate-spark/control-plane/configs/prefill-needles.json",
+ "base_url": "http://127.0.0.1:8806",
+ "model": "muse-glimmer-1.5-30b",
+ "reasoning_effort": "low",
+ "ok": false,
+ "flags": [],
+ "gates": {
+  "long_realistic": true,
+  "prefill_4096": true,
+  "prefill_8192": false,
+  "prefill_32768": false,
+  "prefill_65536": false,
+  "prefill_65536_cached": true,
+  "prefill_100000": false,
+  "prefill_100000_cached": true,
+  "needles.needle_8192": true,
+  "needles.needle_32768": true,
+  "needles.needle_65536": true,
+  "needles.needle_100000": true,
+  "needles.needle_100000_cached": true
+ },
+ "elapsed_s": 381.7,
+ "mem_peak_gib": 105.21,
+ "mem_available_min_gib": 16.42,
+ "mem_cap_gib": 110.0,
+ "sections": {
+  "long_realistic": {
+   "ok": true,
+   "rows": [
+    {
+     "id": "long_code_review",
+     "category": "code",
+     "ok": true,
+     "note": "expected '7391' present",
+     "ttft_s": 4.727,
+     "wall_s": 5.27,
+     "prompt_tokens": 7947,
+     "completion_tokens": 30,
+     "prefill_tps": 1681.2,
+     "tps": 53.58,
+     "accept_len": 4.143,
+     "ms_step": 77.32,
+     "tool_calls": [],
+     "finish": "stop",
+     "error": null,
+     "content_preview": "7391"
+    },
+    {
+     "id": "long_prose_report",
+     "category": "prose",
+     "ok": true,
+     "note": "expected 'KV cache fragmentation' present",
+     "ttft_s": 2.253,
+     "wall_s": 3.23,
+     "prompt_tokens": 4395,
+     "completion_tokens": 55,
+     "prefill_tps": 1950.8,
+     "tps": 55.3,
+     "accept_len": 4.5,
+     "ms_step": 81.37,
+     "tool_calls": [],
+     "finish": "stop",
+     "error": null,
+     "content_preview": "KV cache fragmentation"
+    },
+    {
+     "id": "long_tool_logs",
+     "category": "tool",
+     "ok": true,
+     "note": "tool get_weather called",
+     "ttft_s": 5.517,
+     "wall_s": 6.25,
+     "prompt_tokens": 9499,
+     "completion_tokens": 86,
+     "prefill_tps": 1721.7,
+     "tps": 133.39,
+     "accept_len": 9.556,
+     "ms_step": 70.8,
+     "tool_calls": [
+      {
+       "name": "get_weather",
+       "arguments": "{\"city\": \"Atlanta\", \"unit\": \"f\"}"
+      }
+     ],
+     "finish": "tool_calls",
+     "error": null,
+     "content_preview": ""
+    },
+    {
+     "id": "long_multi_turn_notes",
+     "category": "multi_turn",
+     "ok": true,
+     "note": "expected 'Morgan Lee' present",
+     "ttft_s": 2.543,
+     "wall_s": 3.34,
+     "prompt_tokens": 4856,
+     "completion_tokens": 46,
+     "prefill_tps": 1909.2,
+     "tps": 56.24,
+     "accept_len": 4.5,
+     "ms_step": 80.01,
+     "tool_calls": [],
+     "finish": "stop",
+     "error": null,
+     "content_preview": "Morgan Lee"
+    }
+   ],
+   "gates": {
+    "long_realistic": true
+   },
+   "flags": [],
+   "summary": {
+    "n": 4,
+    "pass": 4,
+    "median_tps": 55.77,
+    "median_ttft_s": 3.635
+   }
+  },
+  "prefill": {
+   "ok": false,
+   "rows": [
+    {
+     "length": 4096,
+     "cached": false,
+     "ok": true,
+     "prompt_tokens": 4370,
+     "ttft_s": 2.043,
+     "prefill_tps": 2139.5,
+     "cached_prompt_tokens": 0,
+     "error": null,
+     "max_ttft_s": 3.0,
+     "target_met": true
+    },
+    {
+     "length": 8192,
+     "cached": false,
+     "ok": true,
+     "prompt_tokens": 8583,
+     "ttft_s": 5.265,
+     "prefill_tps": 1630.1,
+     "cached_prompt_tokens": 0,
+     "error": null,
+     "max_ttft_s": 4.5,
+     "target_met": false
+    },
+    {
+     "length": 32768,
+     "cached": false,
+     "ok": true,
+     "prompt_tokens": 33876,
+     "ttft_s": 23.019,
+     "prefill_tps": 1471.6,
+     "cached_prompt_tokens": 0,
+     "error": null,
+     "max_ttft_s": 20.0,
+     "target_met": false
+    },
+    {
+     "length": 65536,
+     "cached": false,
+     "ok": true,
+     "prompt_tokens": 67617,
+     "ttft_s": 52.899,
+     "prefill_tps": 1278.2,
+     "cached_prompt_tokens": 0,
+     "error": null,
+     "max_ttft_s": 40.0,
+     "target_met": false
+    },
+    {
+     "length": 65536,
+     "cached": true,
+     "ok": true,
+     "prompt_tokens": 67630,
+     "ttft_s": 0.235,
+     "prefill_tps": 287330.7,
+     "cached_prompt_tokens": 67584,
+     "error": null,
+     "max_ttft_s": 1.5,
+     "target_met": true
+    },
+    {
+     "length": 100000,
+     "cached": false,
+     "ok": true,
+     "prompt_tokens": 103022,
+     "ttft_s": 92.14,
+     "prefill_tps": 1118.1,
+     "cached_prompt_tokens": 0,
+     "error": null,
+     "max_ttft_s": 90.0,
+     "target_met": false
+    },
+    {
+     "length": 100000,
+     "cached": true,
+     "ok": true,
+     "prompt_tokens": 103035,
+     "ttft_s": 0.402,
+     "prefill_tps": 256119.4,
+     "cached_prompt_tokens": 102912,
+     "error": null,
+     "max_ttft_s": 1.5,
+     "target_met": true
+    }
+   ],
+   "gates": {
+    "prefill_4096": true,
+    "prefill_8192": false,
+    "prefill_32768": false,
+    "prefill_65536": false,
+    "prefill_65536_cached": true,
+    "prefill_100000": false,
+    "prefill_100000_cached": true
+   },
+   "flags": [],
+   "summary": {
+    "4096": {
+     "prompt_tokens": 4370,
+     "ttft_s": 2.043,
+     "prefill_tps": 2139.5,
+     "cached_prompt_tokens": 0,
+     "max_ttft_s": 3.0,
+     "target_met": true
+    },
+    "8192": {
+     "prompt_tokens": 8583,
+     "ttft_s": 5.265,
+     "prefill_tps": 1630.1,
+     "cached_prompt_tokens": 0,
+     "max_ttft_s": 4.5,
+     "target_met": false
+    },
+    "32768": {
+     "prompt_tokens": 33876,
+     "ttft_s": 23.019,
+     "prefill_tps": 1471.6,
+     "cached_prompt_tokens": 0,
+     "max_ttft_s": 20.0,
+     "target_met": false
+    },
+    "65536": {
+     "prompt_tokens": 67617,
+     "ttft_s": 52.899,
+     "prefill_tps": 1278.2,
+     "cached_prompt_tokens": 0,
+     "max_ttft_s": 40.0,
+     "target_met": false
+    },
+    "cached_65536": {
+     "prompt_tokens": 67630,
+     "ttft_s": 0.235,
+     "prefill_tps": 287330.7,
+     "cached_prompt_tokens": 67584,
+     "max_ttft_s": 1.5,
+     "target_met": true
+    },
+    "100000": {
+     "prompt_tokens": 103022,
+     "ttft_s": 92.14,
+     "prefill_tps": 1118.1,
+     "cached_prompt_tokens": 0,
+     "max_ttft_s": 90.0,
+     "target_met": false
+    },
+    "cached_100000": {
+     "prompt_tokens": 103035,
+     "ttft_s": 0.402,
+     "prefill_tps": 256119.4,
+     "cached_prompt_tokens": 102912,
+     "max_ttft_s": 1.5,
+     "target_met": true
+    }
+   }
+  },
+  "needles": {
+   "ok": true,
+   "rows": [
+    {
+     "length": 8192,
+     "cached": false,
+     "codes": [
+      "EY5Z7PG",
+      "3X0QQ7I",
+      "3AXVV7A"
+     ],
+     "room": "Juniper",
+     "retrieval": "3/3",
+     "ok": true,
+     "prompt_tokens": 8673,
+     "ttft_s": 5.424,
+     "prefill_tps": 1599.0,
+     "cached_prompt_tokens": 0,
+     "finish": "stop",
+     "error": null,
+     "content_preview": "1 EY5Z7PG\n2 3X0QQ7I\n3 3AXVV7A"
+    },
+    {
+     "length": 32768,
+     "cached": false,
+     "codes": [
+      "MXU46CL",
+      "FLPWU6G",
+      "AIUZN3Y"
+     ],
+     "room": "Saffron",
+     "retrieval": "3/3",
+     "ok": true,
+     "prompt_tokens": 33944,
+     "ttft_s": 23.333,
+     "prefill_tps": 1454.8,
+     "cached_prompt_tokens": 0,
+     "finish": "stop",
+     "error": null,
+     "content_preview": "1 MXU46CL\n2 FLPWU6G\n3 AIUZN3Y"
+    },
+    {
+     "length": 65536,
+     "cached": false,
+     "codes": [
+      "9VYUAZP",
+      "CWIXVHX",
+      "L0AU154"
+     ],
+     "room": "Juniper",
+     "retrieval": "3/3",
+     "ok": true,
+     "prompt_tokens": 67622,
+     "ttft_s": 53.362,
+     "prefill_tps": 1267.2,
+     "cached_prompt_tokens": 0,
+     "finish": "stop",
+     "error": null,
+     "content_preview": "1 9VYUAZP\n2 CWIXVHX\n3 L0AU154"
+    },
+    {
+     "length": 100000,
+     "cached": false,
+     "codes": [
+      "X033U5U",
+      "4DK8F4W",
+      "8B4M35A"
+     ],
+     "room": "Cobalt",
+     "retrieval": "3/3",
+     "ok": true,
+     "prompt_tokens": 103073,
+     "ttft_s": 92.685,
+     "prefill_tps": 1112.1,
+     "cached_prompt_tokens": 0,
+     "finish": "stop",
+     "error": null,
+     "content_preview": "1 X033U5U\n2 4DK8F4W\n3 8B4M35A"
+    },
+    {
+     "length": 100000,
+     "cached": true,
+     "room": "Cobalt",
+     "retrieval": "1/1",
+     "ok": true,
+     "prompt_tokens": 103067,
+     "ttft_s": 0.584,
+     "prefill_tps": 176595.7,
+     "cached_prompt_tokens": 102912,
+     "finish": "stop",
+     "error": null,
+     "content_preview": "Cobalt"
+    }
+   ],
+   "gates": {
+    "needle_8192": true,
+    "needle_32768": true,
+    "needle_65536": true,
+    "needle_100000": true,
+    "needle_100000_cached": true
+   },
+   "flags": [],
+   "summary": {
+    "n": 5,
+    "pass": 5,
+    "rows": [
+     {
+      "length": 8192,
+      "cached": false,
+      "retrieval": "3/3",
+      "ttft_s": 5.424,
+      "cached_prompt_tokens": 0
+     },
+     {
+      "length": 32768,
+      "cached": false,
+      "retrieval": "3/3",
+      "ttft_s": 23.333,
+      "cached_prompt_tokens": 0
+     },
+     {
+      "length": 65536,
+      "cached": false,
+      "retrieval": "3/3",
+      "ttft_s": 53.362,
+      "cached_prompt_tokens": 0
+     },
+     {
+      "length": 100000,
+      "cached": false,
+      "retrieval": "3/3",
+      "ttft_s": 92.685,
+      "cached_prompt_tokens": 0
+     },
+     {
+      "length": 100000,
+      "cached": true,
+      "retrieval": "1/1",
+      "ttft_s": 0.584,
+      "cached_prompt_tokens": 102912
+     }
+    ]
+   }
+  }
+ },
+ "flat": {
+  "prefill_4096": 2139.5,
+  "prefill_4096_ttft_s": 2.043,
+  "prefill_8192": 1630.1,
+  "prefill_8192_ttft_s": 5.265,
+  "prefill_32768": 1471.6,
+  "prefill_32768_ttft_s": 23.019,
+  "prefill_65536": 1278.2,
+  "prefill_65536_ttft_s": 52.899,
+  "prefill_cached_65536_ttft_s": 0.235,
+  "prefill_100000": 1118.1,
+  "prefill_100000_ttft_s": 92.14,
+  "prefill_cached_100000_ttft_s": 0.402,
+  "needles_pass": "5/5"
+ }
+}
