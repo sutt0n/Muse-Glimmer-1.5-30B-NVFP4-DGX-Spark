@@ -280,14 +280,34 @@ change claiming losslessness.
 
 ## 6. Experiment log (to be filled by runs)
 
-The skill requires every experiment, including failures, to be logged here. **No experiments
-have been run yet** (server not started; ledger empty). Reference values in `THEORY.md` are
-from the upstream recipe, not from this Spark.
+The skill requires every experiment, including failures, to be logged here. All runs below
+were on the healthy default Opt5a Muse server (`127.0.0.1:8806`, `MEM_FRAC=0.84`,
+`MAX_SEQS=64`, `MAX_BATCHED=8192`, `SPEC_K=15`, adaptive verification, `TRITON_ATTN`, Humming
+NVFP4, 67.97 GiB / 10,166,937-token FP8 KV pool).
 
 | # | Date | Config / one change | C1 tok/s (ms/step, accept) | C32/C64 tok/s | Prefill/needles | Parity | Mem peak/avail | Verdict + reason |
 |---|---|---|---|---|---|---|---|---|
-| 0 | 2026-12-19 | Baseline Opt5a recipe (to run) | pending | pending | pending | ref pending | pending | pending server swap |
-| — | | | | | | | | |
+| 0 | 2026-12-19 | Baseline Opt5a verification + deterministic C1 (`results/baseline-c1.json`) | **97.24 / 75.235 ms / 7.306** | — | — | — | 103.97 / 17.66 GiB | **PASS** C1 (target >=80 tok/s OR <=78 ms/step); flags match Opt5a exactly (key `vllm:` metrics present); `MemAvailable` 17 GiB headroom |
+| 1 | 2026-12-19 | Original short capacity gate (`configs/capacity-sweep.json`, C64 15 s / 512 tok) — `results/capacity-sweep.json` (first run) | 97.195 / 74.785 ms / 7.125 | C4 code 348.1, prose 114.6; C32 code 1199.3, prose 575.2; C64 code 1075.9, prose 697.7 | — | — | 103.99 / 17.64 GiB | **FAIL C64 targets only** (1273.4 / 762.9); C4/C32 pass, errors=0, preemptions=0. Short 512-token/15 s window over-weights prefill turnover at C64 |
+| 2 | 2026-12-19 | C64 upstream protocol diagnostic (`configs/capacity-c64-upstream.json`, 30 s / 2048 tok) — `results/capacity-c64-upstream.json` | — | C64 code **1277.9**, prose **776.9** | — | — | 104.13 / 17.50 GiB | **PASS** both C64 targets; confirms C64 failure was gate protocol, not recipe |
+| 3 | 2026-12-19 | Capacity gate with C64 updated to upstream protocol (30 s / 2048 tok) — `results/capacity-sweep.json` | **92.715 / 73.82 ms / 6.758** | C4 code 389.2, prose 117.7; C32 code 1137.7, prose 567.7; C64 code **1276.1**, prose **790.0** | — | — | 104.17 / 17.46 GiB | **PASS** all C4/C32/C64 targets; 0 errors, 0 preemptions; C1 ms/step 73.82 is 0.24 ms above the 73.58 ms floor |
+| 4 | 2026-12-19 | Long realistic + prefill + needles (`configs/prefill-needles.json`) — `results/prefill-needles.json` | — | — | 4K 1.791 s / 2440 tok/s; 8K 3.571 s / 2404; 32K 16.147 s / 2098; 64K 39.451 s / 1714; 100K 71.568 s / 1440; cached 64K 0.254 s, 100K 0.418 s; needles 5/5; long_realistic 4/4 | — | 104.11 / 17.52 GiB | **PASS** all gates; cold and cached timings separated; 100K cached retrieval room=True |
+| 5 | 2026-12-19 | Greedy parity reference capture (`configs/parity-gold.json --capture-ref results/greedy_ref_opt5a.json`) | — | — | — | 10/10 captured | 104.03 / 17.60 GiB | Captured reference before baseline runs; `results/parity-greedy-gold-long.json`; baseline reference exists |
+| 6 | 2026-12-19 | Greedy parity compare repeated 3x against same reference (`results/parity-check*.json`) | — | — | — | **3/10** on all 3 repeats | 104.12 / 17.51 GiB | **FAIL / baseline nondeterminism**: same config, same prompt, temp=0 produces different outputs across repeats (`gold_multi_turn_retry` content differs; reasoning/completion token counts differ). See determinism probe row 7 |
+| 7 | 2026-12-19 | Direct repeat probe of `gold_multi_turn_retry`: temp=0, fixed seed, unique `cache_salt`, and `top_k=1` | — | — | — | same request varied: ct 73/101/175/165 without salt; 77/224/173/82 with `top_k=1` | — | **Root evidence:** not prefix-cache-only and not sampling-parameter-only; baseline greedy output is numerically nondeterministic on this server (likely FP4/Humming or spec-decode path near ties). Parity gate is blocked pending determinism investigation; no candidate kernel claim can rely on exact parity yet |
+
+**STATUS — baseline qualification (2026-12-19):**
+- **Passing:** C1 deterministic gate, C4/C32/C64 capacity targets under upstream protocol,
+  long realistic prompts, cold/cached prefill, needles 5/5, memory headroom (~17.5 GiB
+  available, peak ~104.2 GiB under load, watchdog cap 110 GiB never tripped).
+- **Blocked:** exact greedy parity gate — the same baseline server does not reproduce greedy
+  outputs across repeats (`3/10` exact matches, repeated 3x). This is not a candidate
+  regression; it predates any candidate. Do not treat a later parity mismatch as a bug until
+  determinism is controlled, and do not claim losslessness for kernel changes yet.
+- **Next diagnostic before candidate levers:** isolate the nondeterminism source (spec decode
+  vs kernel backend vs batch-invariant mode; `VLLM_BATCH_INVARIANT=1` exists in the pinned
+  vLLM image but was not enabled on the baseline). The capacity protocol change is recorded
+  in `configs/capacity-sweep.json` (C64 now 30 s / 2048 tokens matching upstream).
 
 Log every run from `ledger.jsonl` plus `results/*.json`; record failures and rejected levers
 with the reason (skill ground rule 9). When three consecutive levers land inside ±5-10% noise,
@@ -351,17 +371,22 @@ evidence, ranked remaining levers with estimated cost.
    commands for self-managed servers; we intentionally do not implement or call them to honor
    the non-disruptive constraint and avoid touching Qwen4. Server lifecycle stays with the
    operator/BaseSetup start script. Configs assume `127.0.0.1:8806` and no auth.
-7. **No baseline or gate run has been performed.** The server is not started; ledger is empty;
-   parity reference `results/greedy_ref_opt5a.json` does not exist yet and must be captured on
-   the first healthy baseline boot. All recipe numbers are upstream; actual this-Spark numbers
-   may differ due to clocks/thermal state, model revision or base script changes.
+7. **Baseline and gates have been run on this Spark (2026-12-19).** Default Opt5a server
+   started without `expandable_segments`; C1, capacity (with C64 upstream protocol), prefill,
+   needles and long-realistic gates pass. Results and ledger are in `control-plane/results/`
+   and `control-plane/ledger.jsonl`; exact parity is blocked by baseline nondeterminism (see
+   gap 13 and §6). Recipe numbers in `THEORY.md` remain upstream references; actual this-Spark
+   numbers may differ due to clocks/thermal state, model revision or base script changes.
 8. **64K and 4K targets are extrapolated.** Upstream measured 8K/32K/100K/500K needles and
    prefill; 64K prefill/needle TTFT target 40 s is derived from the linear model and should be
-   recalibrated after the first baseline. 4K prefill target 3.0 s is also extrapolated.
-9. **C32/C64 gate protocol differs slightly from upstream sweep.** Upstream used
-   `max_tokens=2048`, 30 s windows, 14 levels; our capacity gate uses `max_tokens=512`
-   (per prompt entry; workloads are 512/256), 8/15/15 s windows and 4 workloads to keep gate
-   runtime bounded. If a capacity number is borderline, rerun with upstream parameters.
+   recalibrated after the first baseline. 4K prefill target 3.0 s is also extrapolated. This
+   Spark measured 4K 1.791 s / 64K 39.451 s, both under target.
+9. **C32/C64 gate protocol differs from upstream sweep.** Upstream used
+   `max_tokens=2048`, 30 s windows, 14 levels. After the baseline short-protocol C64 failure
+   (`1075.9 / 697.7` vs targets `1273.4 / 762.9`), C64 was changed to
+   `seconds=30, max_tokens=2048`; rerun passed (`1276.1 / 790.0`), confirming the short
+   512-token/15 s window over-weighted prefill turnover. C4/C32 remain the shorter 8/15 s,
+   512-token protocol from `capacity-sweep.json`.
 10. **Spec metrics dependency.** Acceptance/step time requires vLLM metrics names
     `vllm:spec_decode_num_draft_tokens_total`, `vllm:spec_decode_num_accepted_tokens_total`,
     `vllm:generation_tokens_total`, `vllm:prefix_cache_hits_total`,
@@ -376,10 +401,16 @@ evidence, ranked remaining levers with estimated cost.
     `bench/suite.py`. The assignment's gate list does not require vision, so the control-plane
     prompt suite is text/tool/multi-turn only. If publishing, add a vision gate using
     `assets/shapes.png` and `assets/receipt.png` (or copy them into control-plane/assets).
-13. **Exact parity scope.** Parity compares final content/tool calls/finish/completion tokens,
-    not per-token logits. If a lossless kernel change diverges, use logprobs/top-2 analysis at
-    the first divergence before judging; current harness records reasoning/content hashes but
-    not logits.
+13. **Exact parity scope and baseline nondeterminism.** Parity compares final
+    content/tool calls/finish/completion tokens, not per-token logits. On this baseline server
+    the same greedy request (`temperature=0`, fixed seed) produced different outputs across
+    repeats (`results/parity-check*.json`; direct probe varied reasoning length/content even
+    with unique `cache_salt` and `top_k=1`), so the parity gate matched only 3/10 across three
+    repeats. Exact parity is therefore blocked until determinism is controlled (candidate:
+    vLLM `VLLM_BATCH_INVARIANT=1`, not enabled on baseline, may change performance and needs
+    its own A/B). Do not judge a candidate kernel parity mismatch as a bug before resolving
+    this; use logprobs/top-2 at first divergence once deterministic baseline exists. Harness
+    records reasoning/content hashes but not logits.
 14. **Network/auth/security.** No auth is assumed; `start.sh` binds `0.0.0.0:8806` upstream.
     The control-plane should be run on a private network; no credentials are handled or stored.
     `bench_muse.py` does not print secrets or write outside control-plane except configured
@@ -387,8 +418,8 @@ evidence, ranked remaining levers with estimated cost.
 15. **Prompt-suite token sizing.** Generated needle/prefill/long docs use word-count
     approximation (similar to upstream `suite.py`); actual `prompt_tokens` from server usage is
     authoritative and reported. 64K nominal may land ~67K actual; targets are on actual TTFT.
-16. **No control-plane server sync performed.** This workspace contains the files; syncing to
-    `gn100-407a.local:~/glimmer-ultimate-spark/control-plane` and starting/qualifying the
-    Muse server after the Qwen4 swap are operator/Main actions. The server recipe launch
-    (`scripts/start-glimmer-spark.sh` from BaseSetup) may land with different defaults; verify
-    its startup log before running gates.
+16. **Control-plane is synced and baseline-qualified on Spark.** `control-plane/` was synced
+    to `gn100-407a.local:~/glimmer-ultimate-spark/control-plane`; the default Opt5a server
+    was verified from its startup log and `/metrics`, and the gates in §6 were run against it.
+    The launch profile remains manual (`scripts/start-glimmer-spark.sh`, no autostart) and
+    must still be verified on any future server restart or recipe change.

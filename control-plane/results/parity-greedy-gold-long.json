@@ -1,0 +1,147 @@
+{
+ "name": "parity-greedy-gold-long",
+ "time": "2026-12-19T08:41:54",
+ "config": "/home/jojo/glimmer-ultimate-spark/control-plane/configs/parity-gold.json",
+ "base_url": "http://127.0.0.1:8806",
+ "model": "muse-glimmer-1.5-30b",
+ "reasoning_effort": "low",
+ "ok": true,
+ "flags": [],
+ "gates": {
+  "parity_captured": true
+ },
+ "elapsed_s": 33.9,
+ "mem_peak_gib": 104.03,
+ "mem_available_min_gib": 17.6,
+ "mem_cap_gib": 110.0,
+ "sections": {
+  "parity": {
+   "ok": true,
+   "rows": [
+    {
+     "id": "gold_code_merge_intervals",
+     "category": "code",
+     "ok": true,
+     "content_sha256": "07cc6deaa149de170d3cd084490b76b9a6c99822acb73b1482188a7381fb8d5f",
+     "completion_tokens": 256,
+     "finish": "length",
+     "tool_calls": 0,
+     "ttft_s": 0.193,
+     "error": null
+    },
+    {
+     "id": "gold_prose_ram_vram",
+     "category": "prose",
+     "ok": true,
+     "content_sha256": "19c9a2633817b434df6601e25009bb1d2d1688aa1bb8c407b586ad5cd3b5c7d5",
+     "completion_tokens": 155,
+     "finish": "stop",
+     "tool_calls": 0,
+     "ttft_s": 0.235,
+     "error": null
+    },
+    {
+     "id": "gold_tool_calc",
+     "category": "tool",
+     "ok": true,
+     "content_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+     "completion_tokens": 94,
+     "finish": "tool_calls",
+     "tool_calls": 1,
+     "ttft_s": 0.448,
+     "error": null
+    },
+    {
+     "id": "gold_multi_turn_retry",
+     "category": "multi_turn",
+     "ok": true,
+     "content_sha256": "505fcb51d8e315a2d89edbc0f8d37f90a8f5dcaf6fe1fa79fb0001e404d4f924",
+     "completion_tokens": 74,
+     "finish": "stop",
+     "tool_calls": 0,
+     "ttft_s": 0.264,
+     "error": null
+    },
+    {
+     "id": "gold_long_4k",
+     "category": "code",
+     "ok": true,
+     "content_sha256": "b03fad7e896f0497f4f3c88a5bb083c8976608495abbf14b476e6a4bb6fd2c7f",
+     "completion_tokens": 47,
+     "finish": "stop",
+     "tool_calls": 0,
+     "ttft_s": 3.44,
+     "error": null
+    },
+    {
+     "id": "gold_long_8k",
+     "category": "prose",
+     "ok": true,
+     "content_sha256": "69929af9dd04b2e3537b0cc38d1180f2ff56691c93b3850c3b17a0c009880812",
+     "completion_tokens": 33,
+     "finish": "stop",
+     "tool_calls": 0,
+     "ttft_s": 3.705,
+     "error": null
+    },
+    {
+     "id": "long_code_review",
+     "category": "code",
+     "ok": true,
+     "content_sha256": "e25f201f9014599e00073db598a2603a9c05766965336d9b9c68c3d4081ee9a3",
+     "completion_tokens": 30,
+     "finish": "stop",
+     "tool_calls": 0,
+     "ttft_s": 3.451,
+     "error": null
+    },
+    {
+     "id": "long_prose_report",
+     "category": "prose",
+     "ok": true,
+     "content_sha256": "c685a712e00a9bd55b2f3305a77342a556497ed3cdb37a792b65a70e5479b5bb",
+     "completion_tokens": 73,
+     "finish": "stop",
+     "tool_calls": 0,
+     "ttft_s": 2.004,
+     "error": null
+    },
+    {
+     "id": "long_tool_logs",
+     "category": "tool",
+     "ok": true,
+     "content_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+     "completion_tokens": 84,
+     "finish": "tool_calls",
+     "tool_calls": 1,
+     "ttft_s": 3.963,
+     "error": null
+    },
+    {
+     "id": "long_multi_turn_notes",
+     "category": "multi_turn",
+     "ok": true,
+     "content_sha256": "fed72fd6d25bf558e6f333fdfe8de7339df00e4c6bf4b265b49c6b38b80cf1db",
+     "completion_tokens": 38,
+     "finish": "stop",
+     "tool_calls": 0,
+     "ttft_s": 2.097,
+     "error": null
+    }
+   ],
+   "gates": {
+    "parity_captured": true
+   },
+   "flags": [],
+   "summary": {
+    "mode": "capture",
+    "reference": "results/greedy_ref_opt5a.json",
+    "captured": 10
+   },
+   "current": null
+  }
+ },
+ "flat": {
+  "parity": "10/10"
+ }
+}

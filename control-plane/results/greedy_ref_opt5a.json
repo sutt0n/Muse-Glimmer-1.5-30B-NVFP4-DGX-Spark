@@ -1,0 +1,140 @@
+{
+ "created": "2026-12-19T08:41:54",
+ "base_url": "http://127.0.0.1:8806",
+ "model": "muse-glimmer-1.5-30b",
+ "temperature": 0.0,
+ "seed": 20261219,
+ "reasoning_effort": "low",
+ "prompts": {
+  "gold_code_merge_intervals": {
+   "content": "def merge_intervals(intervals):\n    if not intervals:\n        return []\n    intervals = sorted(intervals, key=lambda x: x[",
+   "content_sha256": "07cc6deaa149de170d3cd084490b76b9a6c99822acb73b1482188a7381fb8d5f",
+   "tool_calls": [],
+   "finish": "length",
+   "completion_tokens": 256,
+   "prompt_tokens": 185,
+   "reasoning_sha256": "6418da8b2be13b460998b5c8ae3b0fe8c0e0ed216d261245fdadf336928273d0",
+   "error": null,
+   "ttft_s": 0.193,
+   "accept_len": 4.21
+  },
+  "gold_prose_ram_vram": {
+   "content": "- RAM is general-purpose system memory used by the CPU to store data for all running programs and operating system tasks.\n- VRAM is dedicated graphics memory used by the GPU to store textures, frame buffers, and shader data for rendering graphics.\n- RAM is shared and accessed by the CPU, while VRAM is specialized, faster, and accessed primarily by the GPU for high-bandwidth graphics workloads.",
+   "content_sha256": "19c9a2633817b434df6601e25009bb1d2d1688aa1bb8c407b586ad5cd3b5c7d5",
+   "tool_calls": [],
+   "finish": "stop",
+   "completion_tokens": 155,
+   "prompt_tokens": 176,
+   "reasoning_sha256": "0f8533a7ed8824197e69ab106f4e50d18777b5183dfec6ed3d210e88bcb80efc",
+   "error": null,
+   "ttft_s": 0.235,
+   "accept_len": 4.079
+  },
+  "gold_tool_calc": {
+   "content": "",
+   "content_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "tool_calls": [
+    {
+     "name": "calculator",
+     "arguments": "{\"expression\": \"48213 * 977\"}"
+    }
+   ],
+   "finish": "tool_calls",
+   "completion_tokens": 94,
+   "prompt_tokens": 674,
+   "reasoning_sha256": "dea895eb3d7e94c0199ee22220c7f3ec08bb65ab01b1313bf4c3deece74f4275",
+   "error": null,
+   "ttft_s": 0.448,
+   "accept_len": 8.545
+  },
+  "gold_multi_turn_retry": {
+   "content": "Use 5 attempts total with exponential backoff starting at 0.5 seconds, doubling each retry, and capped at 8 seconds.",
+   "content_sha256": "505fcb51d8e315a2d89edbc0f8d37f90a8f5dcaf6fe1fa79fb0001e404d4f924",
+   "tool_calls": [],
+   "finish": "stop",
+   "completion_tokens": 74,
+   "prompt_tokens": 220,
+   "reasoning_sha256": "73a6cc0a2f5903a45ffbe846ed5bc87ce69edbf9167f844137812a209480ecb6",
+   "error": null,
+   "ttft_s": 0.264,
+   "accept_len": 6.167
+  },
+  "gold_long_4k": {
+   "content": "8642",
+   "content_sha256": "b03fad7e896f0497f4f3c88a5bb083c8976608495abbf14b476e6a4bb6fd2c7f",
+   "tool_calls": [],
+   "finish": "stop",
+   "completion_tokens": 47,
+   "prompt_tokens": 7942,
+   "reasoning_sha256": "245fc48e94d420dc4f5c0fd594160faed095457733bdfc7a778b35ab81172e28",
+   "error": null,
+   "ttft_s": 3.44,
+   "accept_len": 5.875
+  },
+  "gold_long_8k": {
+   "content": "Northstar",
+   "content_sha256": "69929af9dd04b2e3537b0cc38d1180f2ff56691c93b3850c3b17a0c009880812",
+   "tool_calls": [],
+   "finish": "stop",
+   "completion_tokens": 33,
+   "prompt_tokens": 8595,
+   "reasoning_sha256": "88826e264902512dedb45703e9634dffdda87e365179e721913b26e89cc33321",
+   "error": null,
+   "ttft_s": 3.705,
+   "accept_len": 2.357
+  },
+  "long_code_review": {
+   "content": "7391",
+   "content_sha256": "e25f201f9014599e00073db598a2603a9c05766965336d9b9c68c3d4081ee9a3",
+   "tool_calls": [],
+   "finish": "stop",
+   "completion_tokens": 30,
+   "prompt_tokens": 7947,
+   "reasoning_sha256": "17a00700115a67648b6cb9e0d9cf22aa11c15d938af1a1c897b1ab901612ab7e",
+   "error": null,
+   "ttft_s": 3.451,
+   "accept_len": 5.8
+  },
+  "long_prose_report": {
+   "content": "KV cache fragmentation",
+   "content_sha256": "c685a712e00a9bd55b2f3305a77342a556497ed3cdb37a792b65a70e5479b5bb",
+   "tool_calls": [],
+   "finish": "stop",
+   "completion_tokens": 73,
+   "prompt_tokens": 4395,
+   "reasoning_sha256": "c67831becefbea587de0a346f5fe3c598d8dd0720bdab43a53b3c9e9d05961c5",
+   "error": null,
+   "ttft_s": 2.004,
+   "accept_len": 3.842
+  },
+  "long_tool_logs": {
+   "content": "",
+   "content_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "tool_calls": [
+    {
+     "name": "get_weather",
+     "arguments": "{\"city\": \"Atlanta\", \"unit\": \"f\"}"
+    }
+   ],
+   "finish": "tool_calls",
+   "completion_tokens": 84,
+   "prompt_tokens": 9499,
+   "reasoning_sha256": "27e00d563ea5a9f4016499e8bc57af7e4900315817eb9824db11d8d4aeff181b",
+   "error": null,
+   "ttft_s": 3.963,
+   "accept_len": 10.5
+  },
+  "long_multi_turn_notes": {
+   "content": "Morgan Lee",
+   "content_sha256": "fed72fd6d25bf558e6f333fdfe8de7339df00e4c6bf4b265b49c6b38b80cf1db",
+   "tool_calls": [],
+   "finish": "stop",
+   "completion_tokens": 38,
+   "prompt_tokens": 4856,
+   "reasoning_sha256": "3470c6ead8ea62cceb16e4a6f743c5f47d0e6798c837f4d8d2fa0965f5b9f21f",
+   "error": null,
+   "ttft_s": 2.097,
+   "accept_len": 5.125
+  }
+ }
+}

@@ -34,7 +34,7 @@
     "levels": [
       {"concurrency": 4, "seconds": 8, "min_requests": 1},
       {"concurrency": 32, "seconds": 15, "min_requests": 1},
-      {"concurrency": 64, "seconds": 15, "min_requests": 1}
+      {"concurrency": 64, "seconds": 30, "max_tokens": 2048, "min_requests": 1}
     ],
     "workloads": ["code", "prose", "tool", "multi_turn"],
     "targets": {

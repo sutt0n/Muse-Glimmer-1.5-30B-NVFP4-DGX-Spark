@@ -1,0 +1,342 @@
+{
+ "name": "parity-greedy-gold-long",
+ "time": "2026-12-19T08:57:37",
+ "config": "/home/jojo/glimmer-ultimate-spark/control-plane/configs/parity-gold.json",
+ "base_url": "http://127.0.0.1:8806",
+ "model": "muse-glimmer-1.5-30b",
+ "reasoning_effort": "low",
+ "ok": false,
+ "flags": [
+  "PARITY_MISMATCH"
+ ],
+ "gates": {
+  "parity": false
+ },
+ "elapsed_s": 16.5,
+ "mem_peak_gib": 104.12,
+ "mem_available_min_gib": 17.51,
+ "mem_cap_gib": 110.0,
+ "sections": {
+  "parity": {
+   "ok": false,
+   "rows": [
+    {
+     "id": "gold_code_merge_intervals",
+     "category": "code",
+     "ok": true,
+     "content_sha256": "07cc6deaa149de170d3cd084490b76b9a6c99822acb73b1482188a7381fb8d5f",
+     "completion_tokens": 256,
+     "finish": "length",
+     "tool_calls": 0,
+     "ttft_s": 0.194,
+     "error": null
+    },
+    {
+     "id": "gold_prose_ram_vram",
+     "category": "prose",
+     "ok": true,
+     "content_sha256": "19c9a2633817b434df6601e25009bb1d2d1688aa1bb8c407b586ad5cd3b5c7d5",
+     "completion_tokens": 155,
+     "finish": "stop",
+     "tool_calls": 0,
+     "ttft_s": 0.249,
+     "error": null
+    },
+    {
+     "id": "gold_tool_calc",
+     "category": "tool",
+     "ok": true,
+     "content_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+     "completion_tokens": 98,
+     "finish": "tool_calls",
+     "tool_calls": 1,
+     "ttft_s": 0.248,
+     "error": null
+    },
+    {
+     "id": "gold_multi_turn_retry",
+     "category": "multi_turn",
+     "ok": true,
+     "content_sha256": "dfe91cd237504f33e8623d566f4d622a57b43bacc8df3217e577d5ec66a4e6ed",
+     "completion_tokens": 100,
+     "finish": "stop",
+     "tool_calls": 0,
+     "ttft_s": 0.262,
+     "error": null
+    },
+    {
+     "id": "gold_long_4k",
+     "category": "code",
+     "ok": true,
+     "content_sha256": "b03fad7e896f0497f4f3c88a5bb083c8976608495abbf14b476e6a4bb6fd2c7f",
+     "completion_tokens": 41,
+     "finish": "stop",
+     "tool_calls": 0,
+     "ttft_s": 0.221,
+     "error": null
+    },
+    {
+     "id": "gold_long_8k",
+     "category": "prose",
+     "ok": true,
+     "content_sha256": "69929af9dd04b2e3537b0cc38d1180f2ff56691c93b3850c3b17a0c009880812",
+     "completion_tokens": 40,
+     "finish": "stop",
+     "tool_calls": 0,
+     "ttft_s": 0.275,
+     "error": null
+    },
+    {
+     "id": "long_code_review",
+     "category": "code",
+     "ok": true,
+     "content_sha256": "e25f201f9014599e00073db598a2603a9c05766965336d9b9c68c3d4081ee9a3",
+     "completion_tokens": 30,
+     "finish": "stop",
+     "tool_calls": 0,
+     "ttft_s": 0.232,
+     "error": null
+    },
+    {
+     "id": "long_prose_report",
+     "category": "prose",
+     "ok": true,
+     "content_sha256": "c685a712e00a9bd55b2f3305a77342a556497ed3cdb37a792b65a70e5479b5bb",
+     "completion_tokens": 70,
+     "finish": "stop",
+     "tool_calls": 0,
+     "ttft_s": 0.235,
+     "error": null
+    },
+    {
+     "id": "long_tool_logs",
+     "category": "tool",
+     "ok": true,
+     "content_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+     "completion_tokens": 92,
+     "finish": "tool_calls",
+     "tool_calls": 1,
+     "ttft_s": 0.234,
+     "error": null
+    },
+    {
+     "id": "long_multi_turn_notes",
+     "category": "multi_turn",
+     "ok": true,
+     "content_sha256": "fed72fd6d25bf558e6f333fdfe8de7339df00e4c6bf4b265b49c6b38b80cf1db",
+     "completion_tokens": 31,
+     "finish": "stop",
+     "tool_calls": 0,
+     "ttft_s": 0.294,
+     "error": null
+    }
+   ],
+   "gates": {
+    "parity": false
+   },
+   "flags": [
+    "PARITY_MISMATCH"
+   ],
+   "summary": {
+    "mode": "compare",
+    "reference": "results/greedy_ref_opt5a.json",
+    "matched": 3,
+    "total": 10,
+    "mismatches": [
+     {
+      "id": "gold_tool_calc",
+      "diff": [
+       "completion_tokens"
+      ],
+      "current_sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "ref_sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+     },
+     {
+      "id": "gold_multi_turn_retry",
+      "diff": [
+       "content",
+       "completion_tokens"
+      ],
+      "current_sha": "dfe91cd237504f33e8623d566f4d622a57b43bacc8df3217e577d5ec66a4e6ed",
+      "ref_sha": "505fcb51d8e315a2d89edbc0f8d37f90a8f5dcaf6fe1fa79fb0001e404d4f924"
+     },
+     {
+      "id": "gold_long_4k",
+      "diff": [
+       "completion_tokens"
+      ],
+      "current_sha": "b03fad7e896f0497f4f3c88a5bb083c8976608495abbf14b476e6a4bb6fd2c7f",
+      "ref_sha": "b03fad7e896f0497f4f3c88a5bb083c8976608495abbf14b476e6a4bb6fd2c7f"
+     },
+     {
+      "id": "gold_long_8k",
+      "diff": [
+       "completion_tokens"
+      ],
+      "current_sha": "69929af9dd04b2e3537b0cc38d1180f2ff56691c93b3850c3b17a0c009880812",
+      "ref_sha": "69929af9dd04b2e3537b0cc38d1180f2ff56691c93b3850c3b17a0c009880812"
+     },
+     {
+      "id": "long_prose_report",
+      "diff": [
+       "completion_tokens"
+      ],
+      "current_sha": "c685a712e00a9bd55b2f3305a77342a556497ed3cdb37a792b65a70e5479b5bb",
+      "ref_sha": "c685a712e00a9bd55b2f3305a77342a556497ed3cdb37a792b65a70e5479b5bb"
+     },
+     {
+      "id": "long_tool_logs",
+      "diff": [
+       "completion_tokens"
+      ],
+      "current_sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "ref_sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+     },
+     {
+      "id": "long_multi_turn_notes",
+      "diff": [
+       "completion_tokens"
+      ],
+      "current_sha": "fed72fd6d25bf558e6f333fdfe8de7339df00e4c6bf4b265b49c6b38b80cf1db",
+      "ref_sha": "fed72fd6d25bf558e6f333fdfe8de7339df00e4c6bf4b265b49c6b38b80cf1db"
+     }
+    ]
+   },
+   "current": {
+    "gold_code_merge_intervals": {
+     "content": "def merge_intervals(intervals):\n    if not intervals:\n        return []\n    intervals = sorted(intervals, key=lambda x: x[",
+     "content_sha256": "07cc6deaa149de170d3cd084490b76b9a6c99822acb73b1482188a7381fb8d5f",
+     "tool_calls": [],
+     "finish": "length",
+     "completion_tokens": 256,
+     "prompt_tokens": 185,
+     "reasoning_sha256": "6418da8b2be13b460998b5c8ae3b0fe8c0e0ed216d261245fdadf336928273d0",
+     "error": null,
+     "ttft_s": 0.194,
+     "accept_len": 4.143
+    },
+    "gold_prose_ram_vram": {
+     "content": "- RAM is general-purpose system memory used by the CPU to store data for all running programs and operating system tasks.\n- VRAM is dedicated graphics memory used by the GPU to store textures, frame buffers, and shader data for rendering graphics.\n- RAM is shared and accessed by the CPU, while VRAM is specialized, faster, and accessed primarily by the GPU for high-bandwidth graphics workloads.",
+     "content_sha256": "19c9a2633817b434df6601e25009bb1d2d1688aa1bb8c407b586ad5cd3b5c7d5",
+     "tool_calls": [],
+     "finish": "stop",
+     "completion_tokens": 155,
+     "prompt_tokens": 176,
+     "reasoning_sha256": "0f8533a7ed8824197e69ab106f4e50d18777b5183dfec6ed3d210e88bcb80efc",
+     "error": null,
+     "ttft_s": 0.249,
+     "accept_len": 3.974
+    },
+    "gold_tool_calc": {
+     "content": "",
+     "content_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+     "tool_calls": [
+      {
+       "name": "calculator",
+       "arguments": "{\"expression\": \"48213 * 977\"}"
+      }
+     ],
+     "finish": "tool_calls",
+     "completion_tokens": 98,
+     "prompt_tokens": 674,
+     "reasoning_sha256": "dea895eb3d7e94c0199ee22220c7f3ec08bb65ab01b1313bf4c3deece74f4275",
+     "error": null,
+     "ttft_s": 0.248,
+     "accept_len": 8.167
+    },
+    "gold_multi_turn_retry": {
+     "content": "Use 5 attempts total with exponential backoff starting at 0.5 seconds and capped at 8 seconds, failing immediately on 4xx responses.",
+     "content_sha256": "dfe91cd237504f33e8623d566f4d622a57b43bacc8df3217e577d5ec66a4e6ed",
+     "tool_calls": [],
+     "finish": "stop",
+     "completion_tokens": 100,
+     "prompt_tokens": 220,
+     "reasoning_sha256": "a09be921b562239ac246dfccb9b282fc359af2bdc48b9716a46357298a0c2a70",
+     "error": null,
+     "ttft_s": 0.262,
+     "accept_len": 5.882
+    },
+    "gold_long_4k": {
+     "content": "8642",
+     "content_sha256": "b03fad7e896f0497f4f3c88a5bb083c8976608495abbf14b476e6a4bb6fd2c7f",
+     "tool_calls": [],
+     "finish": "stop",
+     "completion_tokens": 41,
+     "prompt_tokens": 7942,
+     "reasoning_sha256": "48af6f2d144af9dcff33f8b4ffa41ea03b2070f19116e62c6220e51e4796819e",
+     "error": null,
+     "ttft_s": 0.221,
+     "accept_len": 5.714
+    },
+    "gold_long_8k": {
+     "content": "Northstar",
+     "content_sha256": "69929af9dd04b2e3537b0cc38d1180f2ff56691c93b3850c3b17a0c009880812",
+     "tool_calls": [],
+     "finish": "stop",
+     "completion_tokens": 40,
+     "prompt_tokens": 8595,
+     "reasoning_sha256": "5b27ba0d330caba2bd7b154fc5160878846634aa51068099ab1bd7844571edb4",
+     "error": null,
+     "ttft_s": 0.275,
+     "accept_len": 3.077
+    },
+    "long_code_review": {
+     "content": "7391",
+     "content_sha256": "e25f201f9014599e00073db598a2603a9c05766965336d9b9c68c3d4081ee9a3",
+     "tool_calls": [],
+     "finish": "stop",
+     "completion_tokens": 30,
+     "prompt_tokens": 7947,
+     "reasoning_sha256": "17a00700115a67648b6cb9e0d9cf22aa11c15d938af1a1c897b1ab901612ab7e",
+     "error": null,
+     "ttft_s": 0.232,
+     "accept_len": 5.8
+    },
+    "long_prose_report": {
+     "content": "KV cache fragmentation",
+     "content_sha256": "c685a712e00a9bd55b2f3305a77342a556497ed3cdb37a792b65a70e5479b5bb",
+     "tool_calls": [],
+     "finish": "stop",
+     "completion_tokens": 70,
+     "prompt_tokens": 4395,
+     "reasoning_sha256": "89f32ad33a94726837373851b0419b40674d6e8c8d71b9cd9410b5bc965544da",
+     "error": null,
+     "ttft_s": 0.235,
+     "accept_len": 4.867
+    },
+    "long_tool_logs": {
+     "content": "",
+     "content_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+     "tool_calls": [
+      {
+       "name": "get_weather",
+       "arguments": "{\"city\": \"Atlanta\", \"unit\": \"f\"}"
+      }
+     ],
+     "finish": "tool_calls",
+     "completion_tokens": 92,
+     "prompt_tokens": 9499,
+     "reasoning_sha256": "7232d3848a024d9724bd9b74e44ddeb303eeb33a2bd8693559bb6ecbeb1d250f",
+     "error": null,
+     "ttft_s": 0.234,
+     "accept_len": 8.364
+    },
+    "long_multi_turn_notes": {
+     "content": "Morgan Lee",
+     "content_sha256": "fed72fd6d25bf558e6f333fdfe8de7339df00e4c6bf4b265b49c6b38b80cf1db",
+     "tool_calls": [],
+     "finish": "stop",
+     "completion_tokens": 31,
+     "prompt_tokens": 4856,
+     "reasoning_sha256": "8c508dee6f2ab3cd8846f8250e6e87ef1ca0f5d10875bc2f52e5b125bd2a76e5",
+     "error": null,
+     "ttft_s": 0.294,
+     "accept_len": 6.0
+    }
+   }
+  }
+ },
+ "flat": {
+  "parity": "3/10"
+ }
+}
