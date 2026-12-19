@@ -1,0 +1,14 @@
+{
+ "source": "vLLM startup log of the running config (SPEC_K=15, MEM_FRAC 0.80, KV fp8), results/server_final_k15.txt",
+ "pool_tokens": 9616180,
+ "pool_tokens_all_boots": {"k15 first boot": 9488224, "k7": 9577959, "k15 final boot": 9616180},
+ "max_len": 1048576,
+ "kv_dtype": "FP8",
+ "kv_gib": 64.29,
+ "mem_frac": 0.8,
+ "weights_runtime_gib": 24.7,
+ "act_graph_gib": 8.31,
+ "os_gib": 24.33,
+ "total_gib": 121.63,
+ "note": "activations + graphs = 8.31 GiB peak activation; vLLM reported -2.35 GiB for CUDA graphs on this boot (graphs fit in already-reserved memory)"
+}

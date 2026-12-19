@@ -1,0 +1,197 @@
+{
+ "url": "http://localhost:8806",
+ "time": 1797642099.498057,
+ "rows": [
+  {
+   "probe": "effort low (baseline)",
+   "http": 200,
+   "seconds": 1.84,
+   "finish": "stop",
+   "content_chars": 3,
+   "reasoning_chars": 280,
+   "reasoning_field": "reasoning",
+   "completion_tokens": 91,
+   "usage_reasoning_tokens": 0,
+   "content_parses_as_json": true,
+   "tool_calls": [],
+   "content": "391"
+  },
+  {
+   "probe": "effort unset (default)",
+   "http": 200,
+   "seconds": 12.65,
+   "finish": "stop",
+   "content_chars": 13,
+   "reasoning_chars": 2564,
+   "reasoning_field": "reasoning",
+   "completion_tokens": 628,
+   "usage_reasoning_tokens": 0,
+   "content_parses_as_json": false,
+   "tool_calls": [],
+   "content": "17 * 23 = 391"
+  },
+  {
+   "probe": "effort 'none'",
+   "http": 400,
+   "seconds": 0.01,
+   "error": "{\"error\":{\"message\":\"Unsupported reasoning_effort: none. Expected one of: low, medium, high, xhigh.\",\"type\":\"BadRequestError\",\"param\":null,\"code\":400}}"
+  },
+  {
+   "probe": "effort 'minimal'",
+   "http": 400,
+   "seconds": 0.0,
+   "error": "{\"error\":{\"message\":\"Unsupported reasoning_effort: minimal. Expected one of: low, medium, high, xhigh.\",\"type\":\"BadRequestError\",\"param\":null,\"code\":400}}"
+  },
+  {
+   "probe": "effort 'LOW' (wrong case)",
+   "http": 400,
+   "seconds": 0.0,
+   "error": "{\"error\":{\"message\":\"1 validation error:\\n  {'type': 'literal_error', 'loc': 'body.reasoning_effort', 'msg': \\\"Input should be 'none', 'minimal', 'low', 'medium', 'high', 'xhigh' or 'max'\\\", 'input': 'LOW', 'ctx': {'expected': \\\"'none', 'minimal', 'low', 'medium', 'high', 'xhigh' or 'max'\\\"}}\",\"type"
+  },
+  {
+   "probe": "enable_thinking false",
+   "http": 200,
+   "seconds": 2.08,
+   "finish": "stop",
+   "content_chars": 3,
+   "reasoning_chars": 273,
+   "reasoning_field": "reasoning",
+   "completion_tokens": 85,
+   "usage_reasoning_tokens": 0,
+   "content_parses_as_json": true,
+   "tool_calls": [],
+   "content": "391"
+  },
+  {
+   "probe": "max_tokens 128, effort unset",
+   "http": 200,
+   "seconds": 3.02,
+   "finish": "length",
+   "content_chars": 0,
+   "reasoning_chars": 575,
+   "reasoning_field": "reasoning",
+   "completion_tokens": 128,
+   "usage_reasoning_tokens": 0,
+   "content_parses_as_json": false,
+   "tool_calls": [],
+   "content": ""
+  },
+  {
+   "probe": "max_tokens 512, effort low",
+   "http": 200,
+   "seconds": 7.03,
+   "finish": "stop",
+   "content_chars": 749,
+   "reasoning_chars": 692,
+   "reasoning_field": "reasoning",
+   "completion_tokens": 345,
+   "usage_reasoning_tokens": 0,
+   "content_parses_as_json": false,
+   "tool_calls": [],
+   "content": "Pick from the box labeled **mixed**.\n\nEvery label is wrong, so the box labeled \"mixed\" cannot actually be mixed. It must be a pure box \u2014 either all apples or all oranges.\n\nTake one fruit from it:\n\n* If you get an **apple**, that box is the apples box. \n  * The box labeled \"oranges\" can't be apples ("
+  },
+  {
+   "probe": "stop ['5'] on a math answer",
+   "http": 200,
+   "seconds": 0.89,
+   "finish": "stop",
+   "content_chars": 8,
+   "reasoning_chars": 89,
+   "reasoning_field": "reasoning",
+   "completion_tokens": 38,
+   "usage_reasoning_tokens": 0,
+   "content_parses_as_json": false,
+   "tool_calls": [],
+   "content": "144\nDONE"
+  },
+  {
+   "probe": "tool_choice none (tools given)",
+   "http": 200,
+   "seconds": 1.11,
+   "finish": "stop",
+   "content_chars": 269,
+   "reasoning_chars": 33,
+   "reasoning_field": "reasoning",
+   "completion_tokens": 68,
+   "usage_reasoning_tokens": 0,
+   "content_parses_as_json": false,
+   "tool_calls": [],
+   "content": " <|start|>assistant to=commentary<|message|>Checking Atlanta weather now.<|eom|><|start|>assistant to=get_weather<|message|><atem:function_calls>\n<atem:invoke name=\"get_weather\">\n<atem:parameter name=\"city\">Atlanta</atem:parameter>\n</atem:invoke>\n</atem:function_calls>"
+  },
+  {
+   "probe": "tool_choice named get_time",
+   "http": 200,
+   "seconds": 1.2,
+   "finish": "stop",
+   "content_chars": 0,
+   "reasoning_chars": 60,
+   "reasoning_field": "reasoning",
+   "completion_tokens": 75,
+   "usage_reasoning_tokens": 0,
+   "content_parses_as_json": false,
+   "tool_calls": [
+    [
+     "get_weather",
+     "{\"city\": \"Atlanta\"}"
+    ]
+   ],
+   "content": ""
+  },
+  {
+   "probe": "tool_choice required",
+   "http": 200,
+   "seconds": 0.38,
+   "finish": "stop",
+   "content_chars": 3,
+   "reasoning_chars": 7,
+   "reasoning_field": "reasoning",
+   "completion_tokens": 15,
+   "usage_reasoning_tokens": 0,
+   "content_parses_as_json": false,
+   "tool_calls": [],
+   "content": "Hi!"
+  },
+  {
+   "probe": "json_object, prompt does not ask for JSON",
+   "http": 200,
+   "seconds": 3.71,
+   "finish": "stop",
+   "content_chars": 487,
+   "reasoning_chars": 493,
+   "reasoning_field": "reasoning",
+   "completion_tokens": 316,
+   "usage_reasoning_tokens": 0,
+   "content_parses_as_json": true,
+   "tool_calls": [],
+   "content": "```json\n{\n  \"order_number\": \"A-7731\",\n  \"customer\": {\n    \"name\": \"Jordan Ellis\",\n    \"email\": \"jordan.ellis@example.com\"\n  },\n  \"order_date\": \"2026-12-02\",\n  \"items\": [\n    {\n      \"product\": \"USB-C cable\",\n      \"quantity\": 2,\n      \"unit_price\": 9.99,\n      \"line_total\": 19.98\n    },\n    {\n      "
+  },
+  {
+   "probe": "json_schema strict, prompt does not ask for JSON",
+   "http": 200,
+   "seconds": 3.28,
+   "finish": "stop",
+   "content_chars": 441,
+   "reasoning_chars": 411,
+   "reasoning_field": "reasoning",
+   "completion_tokens": 293,
+   "usage_reasoning_tokens": 0,
+   "content_parses_as_json": true,
+   "tool_calls": [],
+   "content": "{\n  \"order_id\": \"A-7731\",\n  \"customer\": {\n    \"name\": \"Jordan Ellis\",\n    \"email\": \"jordan.ellis@example.com\"\n  },\n  \"order_date\": \"2026-12-02\",\n  \"items\": [\n    {\n      \"product\": \"USB-C cable\",\n      \"quantity\": 2,\n      \"price_each\": 9.99,\n      \"line_total\": 19.98\n    },\n    {\n      \"product\": \""
+  },
+  {
+   "probe": "structured_outputs json (vLLM extension)",
+   "http": 200,
+   "seconds": 3.54,
+   "finish": "stop",
+   "content_chars": 466,
+   "reasoning_chars": 317,
+   "reasoning_field": "reasoning",
+   "completion_tokens": 252,
+   "usage_reasoning_tokens": 0,
+   "content_parses_as_json": true,
+   "tool_calls": [],
+   "content": "```json\n{\n  \"order_id\": \"A-7731\",\n  \"customer\": {\n    \"name\": \"Jordan Ellis\",\n    \"email\": \"jordan.ellis@example.com\"\n  },\n  \"order_date\": \"2026-12-02\",\n  \"items\": [\n    {\n      \"product\": \"USB-C cable\",\n      \"quantity\": 2,\n      \"unit_price\": 9.99,\n      \"line_total\": 19.98\n    },\n    {\n      \"pro"
+  }
+ ]
+}

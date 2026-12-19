@@ -1,0 +1,13 @@
+[model_runner.py:486] Model loading took 18.48 GiB memory and 12.582805 seconds
+[kv_cache_planning.py:408] Add 8 padding layers, may waste at most 160.00% KV cache memory
+[encoder_runner.py:133] Encoder cache will be initialized with a budget of 76800 tokens, and profiled with 1 video items.
+[encoder_runner.py:176] Encoder cache can hold 76800 tokens of video embeddings across requests (0.95 GiB, taken from the KV cache).
+[gpu_worker.py:959] Available KV cache memory: 63.98 GiB
+[kv_cache_utils.py:907] kv cache group sizes (256, 256, 256, 256, 64)
+[model_runner.py:1327] Graph capturing finished in 148 secs, took 1.71 GiB
+[gpu_worker.py:1334] Free memory on device (112.31/121.63 GiB) on startup. Desired GPU memory utilization is (0.8, 97.3 GiB). Actual usage is 25.01 GiB for consumed memory (weights + non-torch), 8.31 GiB for peak activation, and 1.71 GiB for CUDAGraph memory. Replace gpu_memory_utilization config with `--kv-cache-memory=66708258509` (62.13 GiB) to fit into requested memory, or `--kv-cache-memory=82825769472` (77.14 GiB) to fully utilize gpu memory. Current kv cache memory in use is 63.98 GiB.
+[startup_timing.py:227] Worker startup took 567.5s: load model 11.4s, torch.compile 26.0s (Triton compile 5.6s), JIT warmup 8.3s (Triton compile 8.3s), FlashInfer autotune 146.3s (Triton compile 0.2s), CUDA graphs 147.6s. Kernel work (summed): Triton compile 18.4s (107x), Triton cache load 0.0s (1x), FlashInfer JIT not recorded.
+[extensible_kv_cache.py:718] Memory after warmup: 86.73 GiB free, 0.03 GiB committed to the KV cache, 8.31 GiB kept for transient activations (8.31 GiB allocated at peak, 2.4 GiB of torch reservation growth); 39968 KV cache blocks (63.43 GiB) fit within the requested 97.3 GiB. Torch may reserve up to 44.13 GiB.
+[kv_cache_utils.py:1200] GPU KV cache size: 9,488,224 tokens, Maximum concurrency for 1,048,576 tokens per request: 9.05x
+[extensible_kv_cache.py:561] Extended KV cache to 39968 blocks (63.43 GiB).
+[core.py:433] init engine (profile, create kv cache, warmup model) took 557.99 s (compilation: 25.98 s)

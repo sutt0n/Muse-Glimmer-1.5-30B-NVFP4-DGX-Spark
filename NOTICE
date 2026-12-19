@@ -1,0 +1,21 @@
+Muse-Glimmer-1.5-30B-NVFP4-DGX-Spark
+Copyright 2026 Tech2wild
+
+This repository contains scripts, test harnesses, charts and measurement logs for serving
+Muse Glimmer 1.5 30B (NVFP4) with its DFlash-2 drafter on one NVIDIA DGX Spark (GB10, sm_121).
+It is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+overlay/vllm/muse_glimmer.py is an unmodified copy of vllm/model_executor/models/muse_glimmer.py
+from vLLM pull request #75696 (https://github.com/vllm-project/vllm/pull/75696, head commit
+9a768a06047ee64ea7c9b8598d4f3c67e3174162). It is part of the vLLM project
+(https://github.com/vllm-project/vllm), Copyright contributors to the vLLM project, licensed under
+the Apache License, Version 2.0. Its original SPDX header is kept. No other vLLM source is included.
+
+The test images in assets/ were generated for these tests and contain no third-party content.
+
+This repository contains no model weights. Muse Glimmer 1.5 is released by Meta under the
+Apache License, Version 2.0, with Meta's usage policy; see the model repositories on Hugging Face
+(https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B-NVFP4).
+
+Unofficial community work. Not affiliated with or endorsed by Meta, NVIDIA, the vLLM project
+or the SGLang project.

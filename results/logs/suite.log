@@ -1,0 +1,99 @@
+# suite url=http://localhost:8806 2026-12-19 00:58:26 n=24
+PASS code      merge_intervals                    ttft 0.285s  95.8 tok/s  reason 0  comp 239  acc 46.2%  cached 0  bg 0  | 
+PASS code      lru_cache                          ttft 0.289s  92.6 tok/s  reason 0  comp 214  acc 44.0%  cached 0  bg 0  | 
+PASS code      roman_to_int                       ttft 0.287s  143.1 tok/s  reason 0  comp 148  acc 68.7%  cached 0  bg 0  | 
+PASS prose     tcp_350w                           ttft 0.29s  47.5 tok/s  reason 0  comp 1014  acc 20.3%  cached 0  bg 0  | 325 words
+PASS prose     product_150w                       ttft 0.288s  64.7 tok/s  reason 0  comp 1117  acc 30.0%  cached 0  bg 0  | 164 words
+PASS prose     three_bullets                      ttft 0.288s  35.4 tok/s  reason 0  comp 158  acc 13.2%  cached 0  bg 0  | 3 bullets only
+PASS math      count_3_or_5                       ttft 0.29s  91.2 tok/s  reason 0  comp 219  acc 43.4%  cached 0  bg 0  | ANSWER 401
+PASS math      train_arrival                      ttft 0.283s  102.6 tok/s  reason 0  comp 150  acc 48.5%  cached 0  bg 0  | ANSWER 13:25
+PASS math      count_6_15_35 (medium)             ttft 0.291s  78.6 tok/s  reason 0  comp 866  acc 37.7%  cached 0  bg 0  | ANSWER 881
+FAIL json      json_schema order                  ttft 1.112s  90.4 tok/s  reason 0  comp 271  acc 43.3%  cached 0  bg 0  | check error: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
+PASS json      json_object person                 ttft 0.291s  136.9 tok/s  reason 0  comp 71  acc 61.0%  cached 0  bg 0  | parses, values right
+PASS json      prompt-only JSON array             ttft 0.288s  58.3 tok/s  reason 0  comp 155  acc 25.6%  cached 0  bg 0  | parses: ['Jupiter', 'Saturn', 'Uranus']
+PASS narrative story_300w                         ttft 0.291s  52.6 tok/s  reason 0  comp 1862  acc 23.2%  cached 0  bg 0  | 309 words
+PASS narrative continue_200w                      ttft 0.284s  39.8 tok/s  reason 0  comp 728  acc 15.9%  cached 0  bg 0  | 236 words
+PASS narrative poem_4_lines                       ttft 0.286s  46.0 tok/s  reason 0  comp 150  acc 19.0%  cached 0  bg 0  | 4 lines
+PASS sql       revenue_by_city                    ttft 0.298s  85.3 tok/s  reason 0  comp 190  acc 40.2%  cached 0  bg 0  | valid SQL, result matches
+PASS sql       repeat_buyers_2026                 ttft 0.31s  104.0 tok/s  reason 0  comp 205  acc 50.0%  cached 0  bg 0  | valid SQL, result matches
+PASS sql       top_product_units                  ttft 0.309s  120.3 tok/s  reason 0  comp 114  acc 56.7%  cached 0  bg 0  | valid SQL, result matches
+PASS tool      single get_weather                 ttft 0.424s  138.6 tok/s  reason 0  comp 96  acc 63.7%  cached 0  bg 0  | [["get_weather", {"city": "Atlanta", "unit": "f"}]]
+PASS tool      pick calculator of 5               ttft 0.42s  134.7 tok/s  reason 0  comp 82  acc 54.1%  cached 256  bg 0  | [["calculator", {"expression": "48213 * 977"}]]
+PASS tool      parallel 3 cities                  ttft 0.289s  157.2 tok/s  reason 0  comp 216  acc 74.4%  cached 768  bg 0  | [["get_weather", {"city": "Atlanta", "unit": "f"}], ["get_weather", {"city": "Chicago", "unit": "f"}], ["get_weather", {"city": "Miami", "unit": "f"}]]
+PASS image     count shapes                       ttft 0.945s  78.5 tok/s  reason 0  comp 189  acc 36.6%  cached 0  bg 0  | red circles=7, blue squares=4, green triangles=2
+PASS image     receipt to JSON                    ttft 0.82s  122.3 tok/s  reason 0  comp 357  acc 61.3%  cached 0  bg 0  | total 203.09, 4 items
+PASS image     receipt math check                 ttft 0.289s  118.2 tok/s  reason 0  comp 294  acc 56.6%  cached 768  bg 0  | subtotal + tax numbers present
+{
+ "code": {
+  "n": 3,
+  "pass": 3,
+  "ttft_median_s": 0.29,
+  "throughput_median_tps": 95.8,
+  "reasoning_median": 0,
+  "completion_median": 214,
+  "draft_accept_median_pct": 46.2
+ },
+ "prose": {
+  "n": 3,
+  "pass": 3,
+  "ttft_median_s": 0.29,
+  "throughput_median_tps": 47.5,
+  "reasoning_median": 0,
+  "completion_median": 1014,
+  "draft_accept_median_pct": 20.3
+ },
+ "math": {
+  "n": 3,
+  "pass": 3,
+  "ttft_median_s": 0.29,
+  "throughput_median_tps": 91.2,
+  "reasoning_median": 0,
+  "completion_median": 219,
+  "draft_accept_median_pct": 43.4
+ },
+ "json": {
+  "n": 3,
+  "pass": 2,
+  "ttft_median_s": 0.29,
+  "throughput_median_tps": 90.4,
+  "reasoning_median": 0,
+  "completion_median": 155,
+  "draft_accept_median_pct": 43.3
+ },
+ "narrative": {
+  "n": 3,
+  "pass": 3,
+  "ttft_median_s": 0.29,
+  "throughput_median_tps": 46.0,
+  "reasoning_median": 0,
+  "completion_median": 728,
+  "draft_accept_median_pct": 19.0
+ },
+ "sql": {
+  "n": 3,
+  "pass": 3,
+  "ttft_median_s": 0.31,
+  "throughput_median_tps": 104.0,
+  "reasoning_median": 0,
+  "completion_median": 190,
+  "draft_accept_median_pct": 50.0
+ },
+ "tool": {
+  "n": 3,
+  "pass": 3,
+  "ttft_median_s": 0.42,
+  "throughput_median_tps": 138.6,
+  "reasoning_median": 0,
+  "completion_median": 96,
+  "draft_accept_median_pct": 63.7
+ },
+ "image": {
+  "n": 3,
+  "pass": 3,
+  "ttft_median_s": 0.82,
+  "throughput_median_tps": 118.2,
+  "reasoning_median": 0,
+  "completion_median": 294,
+  "draft_accept_median_pct": 56.6
+ }
+}

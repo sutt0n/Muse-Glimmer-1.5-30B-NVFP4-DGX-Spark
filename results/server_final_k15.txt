@@ -1,0 +1,16 @@
+[startup.py:96] non-default args: {'model_tag': '/models/NVFP4', 'enable_auto_tool_choice': True, 'tool_call_parser': 'muse_glimmer', 'host': '<host>', 'port': 8806, 'model': '/models/NVFP4', 'max_model_len': 1048576, 'served_model_name': ['muse-glimmer-1.5-30b'], 'reasoning_parser': 'muse_glimmer', 'gpu_memory_utilization': 0.8, 'kv_cache_dtype': 'fp8', 'max_num_batched_tokens': 8192, 'max_num_seqs': 32, 'speculative_config': {'method': 'dflash', 'model': '/models/NVFP4-assistant', 'num_speculative_tokens': 15}}
+[cache.py:579] Using fp8 data type to store kv cache. It reduces the GPU memory footprint and boosts the performance. Meanwhile, it may cause accuracy drop without a proper scaling factor
+[kv_cache.py:141] Checkpoint does not provide a q scaling factor. Setting it to k_scale. This only matters for FP8 Attention backends (flash-attn or flashinfer).
+[kv_cache.py:158] Using KV cache scaling factor 1.0 for fp8_e4m3. If this is unintended, verify that k/v_scale scaling factors are properly set in the checkpoint.
+[kv_cache.py:196] Using uncalibrated q_scale 1.0 and/or prob_scale 1.0 with fp8 attention. This may cause accuracy issues. Please make sure q/prob scaling factors are available in the fp8 checkpoint.
+[model_runner.py:486] Model loading took 18.48 GiB memory and 5.998046 seconds
+[gpu_worker.py:959] Available KV cache memory: 64.28 GiB
+[kv_cache_utils.py:907] kv cache group sizes (256, 256, 256, 256, 64)
+[model_runner.py:1327] Graph capturing finished in 14 secs, took -2.35 GiB
+[gpu_worker.py:1334] Free memory on device (112.31/121.63 GiB) on startup. Desired GPU memory utilization is (0.8, 97.3 GiB). Actual usage is 24.7 GiB for consumed memory (weights + non-torch), 8.31 GiB for peak activation, and -2.35 GiB for CUDAGraph memory. Replace gpu_memory_utilization config with `--kv-cache-memory=71391950541` (66.49 GiB) to fit into requested memory, or `--kv-cache-memory=87513278976` (81.5 GiB) to fully utilize gpu memory. Current kv cache memory in use is 64.28 GiB.
+[startup_timing.py:227] Worker startup took 227.7s: load model 4.9s, torch.compile 1.0s (Triton compile 0.7s), JIT warmup 8.6s (Triton compile 8.6s), FlashInfer autotune 3.7s (Triton compile 0.2s), CUDA graphs 13.7s. Kernel work (summed): Triton compile 14.3s (61x), FlashInfer JIT not recorded.
+[extensible_kv_cache.py:718] Memory after warmup: 87.85 GiB free, 0.03 GiB committed to the KV cache, 8.31 GiB kept for transient activations (8.31 GiB allocated at peak, 2.4 GiB of torch reservation growth); 40507 KV cache blocks (64.28 GiB) fit within the requested 97.3 GiB. Torch may reserve up to 44.39 GiB.
+[kv_cache_utils.py:1200] GPU KV cache size: 9,616,180 tokens, Maximum concurrency for 1,048,576 tokens per request: 9.17x
+[extensible_kv_cache.py:561] Extended KV cache to 40507 blocks (64.29 GiB).
+[core.py:433] init engine (profile, create kv cache, warmup model) took 219.47 s (compilation: 0.98 s)
+vllm/vllm-openai:nightly-bbeefbde4d0914d96e92674cce4458e0bcce4b22 VLLM_CACHE_ROOT=/root/.cache/vllm-k15

@@ -1,0 +1,10 @@
+[model_runner.py:486] Model loading took 18.49 GiB memory and 4.738101 seconds
+[gpu_worker.py:959] Available KV cache memory: 64.03 GiB
+[kv_cache_utils.py:907] kv cache group sizes (256, 256, 256, 256, 64)
+[model_runner.py:1327] Graph capturing finished in 12 secs, took -2.88 GiB
+[gpu_worker.py:1334] Free memory on device (111.83/121.63 GiB) on startup. Desired GPU memory utilization is (0.8, 97.3 GiB). Actual usage is 24.93 GiB for consumed memory (weights + non-torch), 8.34 GiB for peak activation, and -2.88 GiB for CUDAGraph memory. Replace gpu_memory_utilization config with `--kv-cache-memory=71680131789` (66.76 GiB) to fit into requested memory, or `--kv-cache-memory=87278650880` (81.28 GiB) to fully utilize gpu memory. Current kv cache memory in use is 64.03 GiB.
+[startup_timing.py:227] Worker startup took 250.4s: load model 3.6s, torch.compile 25.7s (Triton compile 5.4s), JIT warmup 8.5s (Triton compile 8.5s), FlashInfer autotune 9.0s (Triton compile 0.2s), CUDA graphs 12.4s. Kernel work (summed): Triton compile 18.2s (107x), Triton cache load 0.0s (1x), FlashInfer JIT not recorded.
+[extensible_kv_cache.py:718] Memory after warmup: 87.32 GiB free, 0.03 GiB committed to the KV cache, 8.34 GiB kept for transient activations (8.34 GiB allocated at peak, 2.4 GiB of torch reservation growth); 40346 KV cache blocks (64.03 GiB) fit within the requested 97.3 GiB. Torch may reserve up to 43.95 GiB.
+[kv_cache_utils.py:1200] GPU KV cache size: 9,577,959 tokens, Maximum concurrency for 1,048,576 tokens per request: 9.13x
+[extensible_kv_cache.py:561] Extended KV cache to 40346 blocks (64.04 GiB).
+[core.py:433] init engine (profile, create kv cache, warmup model) took 243.79 s (compilation: 25.71 s)

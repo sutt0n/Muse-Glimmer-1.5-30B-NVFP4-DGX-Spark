@@ -1,0 +1,17 @@
+# suite url=http://localhost:8806 2026-12-19 01:01:39 n=5
+PASS long_ctx  8K fresh                           ttft 3.972s  54.8 tok/s  reason 0  comp 39  acc 19.3%  cached 0  bg 0  | 807199
+PASS long_ctx  32K fresh                          ttft 16.058s  52.1 tok/s  reason 0  comp 38  acc 18.7%  cached 0  bg 0  | 405832
+PASS long_ctx  100K fresh                         ttft 58.917s  38.1 tok/s  reason 0  comp 34  acc 16.0%  cached 0  bg 0  | 806605
+PASS long_ctx  100K follow-up (cached prefix)     ttft 0.537s  58.8 tok/s  reason 0  comp 35  acc 26.7%  cached 102912  bg 0  | Cobalt
+PASS long_ctx  500K fresh                         ttft 565.803s  27.1 tok/s  reason 0  comp 40  acc 17.2%  cached 0  bg 0  | 234645
+{
+ "long_ctx": {
+  "n": 5,
+  "pass": 5,
+  "ttft_median_s": 16.06,
+  "throughput_median_tps": 52.1,
+  "reasoning_median": 0,
+  "completion_median": 38,
+  "draft_accept_median_pct": 18.7
+ }
+}

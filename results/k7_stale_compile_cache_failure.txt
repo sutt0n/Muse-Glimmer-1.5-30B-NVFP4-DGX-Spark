@@ -1,0 +1,70 @@
+speculative_config=SpeculativeConfig(method='dflash', model='/models/NVFP4-assistant', num_spec_tokens=7)
+        num_reqs,
+        ^^^^^^^^^
+    ...<4 lines>...
+        cudagraph_runtime_mode=CUDAGraphMode.NONE,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/usr/local/lib/python3.14/dist-packages/vllm/v1/worker/gpu/spec_decode/dflash2/speculator.py", line 244, in _generate_draft
+    candidate_ids, scores = self._prepare_candidates(model_output, num_reqs)
+                            ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.14/dist-packages/vllm/v1/worker/gpu/spec_decode/dflash2/speculator.py", line 277, in _prepare_candidates
+    scores = self._score_candidates(
+        candidate_ids, unary_logits.view_as(candidate_ids), hidden_states
+    )
+  File "/usr/local/lib/python3.14/dist-packages/vllm/v1/worker/gpu/spec_decode/dflash2/speculator.py", line 292, in _score_candidates
+    return self.model.model.candidate_selector(
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        candidate_ids, unary_logits, hidden_states, anchor_token_ids
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/usr/local/lib/python3.14/dist-packages/vllm/compilation/decorators.py", line 600, in __call__
+    output = self.aot_compiled_fn(self, *args, **kwargs)
+  File "/usr/local/lib/python3.14/dist-packages/torch/_dynamo/aot_compile.py", line 244, in __call__
+    return self.fn(*args, **kwargs)
+           ~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.14/dist-packages/vllm/model_executor/models/qwen3_dflash2.py", line 496, in forward
+    def forward(
+  File "/usr/local/lib/python3.14/dist-packages/vllm/compilation/caching.py", line 248, in __call__
+    return self.optimized_call(*args, **kwargs)
+           ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "<string>", line 5, in execution_fn
+  File "/usr/local/lib/python3.14/dist-packages/vllm/compilation/cuda_graph.py", line 281, in __call__
+    return self.runnable(*args, **kwargs)
+           ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.14/dist-packages/vllm/compilation/piecewise_backend.py", line 375, in __call__
+    return range_entry.runnable(*args)
+           ~~~~~~~~~~~~~~~~~~~~^^^^^^^
+  File "/usr/local/lib/python3.14/dist-packages/vllm/compilation/piecewise_backend.py", line 197, in compiled_graph_wrapper
+    graph_output = compiled_graph(*args)
+  File "/usr/local/lib/python3.14/dist-packages/torch/_inductor/standalone_compile.py", line 372, in __call__
+    return self.inner_fn(*args)
+           ~~~~~~~~~~~~~^^^^^^^
+  File "/usr/local/lib/python3.14/dist-packages/torch/_dynamo/aot_compile_types.py", line 221, in __call__
+    return self.compiled_fn(*args, **kwargs)
+           ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.14/dist-packages/torch/_functorch/_aot_autograd/aot_autograd_result.py", line 742, in forward
+    return compiled_fn(list(runtime_args))
+  File "/usr/local/lib/python3.14/dist-packages/torch/_functorch/_aot_autograd/runtime_wrappers.py", line 2594, in __call__
+    return self.compiled_fn(*args, **kwargs)
+           ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.14/dist-packages/torch/_functorch/_aot_autograd/runtime_wrappers.py", line 1189, in runtime_wrapper
+    result = _codegen_runtime_wrapper(
+        _inner_compiled_fn,
+    ...<2 lines>...
+        args,
+    )
+  File "/usr/local/lib/python3.14/dist-packages/torch/_functorch/_aot_autograd/codegen.py:codegen(runtime_wrapper_orchestration)", line 8, in _runtime_wrapper
+  File "/usr/local/lib/python3.14/dist-packages/torch/_inductor/output_code.py", line 828, in __call__
+    return self.current_callable(inputs)
+           ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^
+  File "/root/.cache/vllm/torch_compile_cache/torch_aot_compile/a5935327f87e826ac9427194410a54ce3891a1262ce317065d42433a4b512892/inductor_cache/mv/cmvsy3ktztkpt7m7madthuz2v7vc3lxaq3vxowmmcchqibzurlfi.py", line 88, in call
+    assert_size_stride_grouped((arg0_1, arg2_1), ((s47, 15, 6656), (256, 6656)), ((99840, 6656, 1), (6656, 1)), 'input')
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: expected size 32==32, stride 46592==99840 at dim=0; expected size 7==15, stride 6656==6656 at dim=1
+Error in op: input
+This error most often comes from a incorrect fake (aka meta) kernel for a custom op.
+Use torch.library.opcheck to test your custom op.
+See https://pytorch.org/docs/stable/library.html#torch.library.opcheck

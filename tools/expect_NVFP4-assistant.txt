@@ -1,0 +1,8 @@
+.gitattributes	1519	-
+LICENSE	11358	-
+README.md	17584	-
+USAGE_POLICY.md	5238	-
+config.json	1473	-
+hf_quant_config.json	333	-
+model.safetensors	1870223840	afc273ea55477d3a64e32082ad3b06f4b55004146d4f7e96e4f990eef0a07cfe
+model.safetensors.index.json	9831	-
