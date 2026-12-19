@@ -60,6 +60,9 @@ MAX_BATCHED=${MAX_BATCHED:-8192}
 SPEC=${SPEC:-1}
 SPEC_K=${SPEC_K:-15}
 ADAPTIVE_VERIFY=${ADAPTIVE_VERIFY:-1}
+DRAFT_SAMPLE_METHOD=${DRAFT_SAMPLE_METHOD:-}
+REJECTION_METHOD=${REJECTION_METHOD:-}
+DRAFT_TEMP_SCALE=${DRAFT_TEMP_SCALE:-}
 USE_OVERLAYS=${USE_OVERLAYS:-1}
 CACHE_TAG=${CACHE_TAG:-opt5a}
 KERNEL_CONFIG=${KERNEL_CONFIG:-'{"linear_backend_per_quant":{"nvfp4_w4a16":"humming","nvfp4_w4a4":"humming"}}'}
@@ -92,6 +95,17 @@ COMMON=(--name "$NAME" --gpus all --ipc=host --network host
         -e HF_HUB_OFFLINE=1 -e TRANSFORMERS_OFFLINE=1
         -e VLLM_CACHE_ROOT="/root/.cache/$CACHE_DIR_NAME")
 [ -n "${PYTORCH_CUDA_ALLOC_CONF:-}" ] && COMMON+=(-e "PYTORCH_CUDA_ALLOC_CONF=$PYTORCH_CUDA_ALLOC_CONF")
+for e in VLLM_BATCH_INVARIANT VLLM_STRICT_QUANT_SCHEME VLLM_USE_BREAKABLE_CUDAGRAPH \
+         VLLM_HUMMING_INPUT_QUANT_CONFIG VLLM_HUMMING_ONLINE_QUANT_CONFIG \
+         VLLM_HUMMING_USE_F16_ACCUM VLLM_DISABLED_KERNELS \
+         VLLM_FLASHINFER_AUTOTUNE_SKIP_OPS \
+         ADAPTIVE_FULL_K_MAX_REQS ADAPTIVE_FULL_K_MAX_TOKENS \
+         ADAPTIVE_MIN_DRAFT_SURVIVAL \
+         MUSE_DFLASH_SELECTOR_TOP_K MUSE_DFLASH_OUTPUT_MULTIPLIER \
+         MUSE_DFLASH_FINAL_LOGIT_SOFTCAP; do
+  val=$(printenv "$e" || true)
+  [ -n "$val" ] && COMMON+=(-e "$e=$val")
+done
 # ^ One vLLM torch.compile cache per draft length + optional CACHE_TAG. vLLM's compile cache key does not
 #   include num_speculative_tokens or every kernel/overlay change: isolating prevents stale AOT failures.
 
@@ -101,12 +115,17 @@ if [ "$ENGINE" = "vllm" ]; then
     [ -f "$HERE/overlay/vllm/prompt_logprob.py" ] && OVERLAY_MOUNTS+=(-v "$HERE/overlay/vllm/prompt_logprob.py:$VLLM_PY/v1/worker/gpu/sample/prompt_logprob.py:ro")
     [ -f "$HERE/overlay/vllm/kv_cache_planning.py" ] && OVERLAY_MOUNTS+=(-v "$HERE/overlay/vllm/kv_cache_planning.py:$VLLM_PY/v1/core/kv_cache_planning.py:ro")
     [ -f "$HERE/overlay/vllm/adaptive_verification.py" ] && OVERLAY_MOUNTS+=(-v "$HERE/overlay/vllm/adaptive_verification.py:$VLLM_PY/v1/worker/gpu/spec_decode/adaptive_verification.py:ro")
+    [ -f "$HERE/overlay/vllm/triton_unified_attention.py" ] && OVERLAY_MOUNTS+=(-v "$HERE/overlay/vllm/triton_unified_attention.py:$VLLM_PY/v1/attention/ops/triton_unified_attention.py:ro")
+    [ -f "$HERE/overlay/vllm/dflash2_config.py" ] && OVERLAY_MOUNTS+=(-v "$HERE/overlay/vllm/dflash2_config.py:$VLLM_PY/v1/worker/gpu/spec_decode/dflash2/config.py:ro")
   fi
   SPEC_ARGS=()
   if [ "$SPEC" = "1" ]; then
     SPEC_JSON="\"method\": \"dflash\", \"model\": \"/models/NVFP4-assistant\", \"num_speculative_tokens\": $SPEC_K"
     [ "$ADAPTIVE_VERIFY" = "1" ] && SPEC_JSON+=", \"enable_adaptive_verification\": true"
     [ -n "$DRAFT_KV" ] && SPEC_JSON+=", \"kv_cache_dtype\": \"$DRAFT_KV\""
+    [ -n "$DRAFT_SAMPLE_METHOD" ] && SPEC_JSON+=", \"draft_sample_method\": \"$DRAFT_SAMPLE_METHOD\""
+    [ -n "$REJECTION_METHOD" ] && SPEC_JSON+=", \"rejection_sample_method\": \"$REJECTION_METHOD\""
+    [ -n "$DRAFT_TEMP_SCALE" ] && SPEC_JSON+=", \"draft_temperature_scale\": $DRAFT_TEMP_SCALE"
     SPEC_ARGS=(--speculative-config "{$SPEC_JSON}")
   fi
   OPT_ARGS=()

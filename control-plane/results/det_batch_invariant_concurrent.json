@@ -1,0 +1,182 @@
+{
+ "base_url": "http://127.0.0.1:8806",
+ "model": "muse-glimmer-1.5-30b",
+ "results": [
+  {
+   "pattern": "same_prompt_8x",
+   "requests": 8,
+   "exact": 8,
+   "all_exact": true,
+   "rows": [
+    {
+     "job": 0,
+     "id": "gold_multi_turn_retry",
+     "exact": true,
+     "prompt_tokens": 220,
+     "completion_tokens": 216,
+     "token_sha256": "01ec4f67d532e61a3522936699608081e129a92b107ee0060776f00e72df3352",
+     "ref_token_sha256": "01ec4f67d532e61a3522936699608081e129a92b107ee0060776f00e72df3352",
+     "first_divergence": null
+    },
+    {
+     "job": 1,
+     "id": "gold_multi_turn_retry",
+     "exact": true,
+     "prompt_tokens": 220,
+     "completion_tokens": 216,
+     "token_sha256": "01ec4f67d532e61a3522936699608081e129a92b107ee0060776f00e72df3352",
+     "ref_token_sha256": "01ec4f67d532e61a3522936699608081e129a92b107ee0060776f00e72df3352",
+     "first_divergence": null
+    },
+    {
+     "job": 2,
+     "id": "gold_multi_turn_retry",
+     "exact": true,
+     "prompt_tokens": 220,
+     "completion_tokens": 216,
+     "token_sha256": "01ec4f67d532e61a3522936699608081e129a92b107ee0060776f00e72df3352",
+     "ref_token_sha256": "01ec4f67d532e61a3522936699608081e129a92b107ee0060776f00e72df3352",
+     "first_divergence": null
+    },
+    {
+     "job": 3,
+     "id": "gold_multi_turn_retry",
+     "exact": true,
+     "prompt_tokens": 220,
+     "completion_tokens": 216,
+     "token_sha256": "01ec4f67d532e61a3522936699608081e129a92b107ee0060776f00e72df3352",
+     "ref_token_sha256": "01ec4f67d532e61a3522936699608081e129a92b107ee0060776f00e72df3352",
+     "first_divergence": null
+    },
+    {
+     "job": 4,
+     "id": "gold_multi_turn_retry",
+     "exact": true,
+     "prompt_tokens": 220,
+     "completion_tokens": 216,
+     "token_sha256": "01ec4f67d532e61a3522936699608081e129a92b107ee0060776f00e72df3352",
+     "ref_token_sha256": "01ec4f67d532e61a3522936699608081e129a92b107ee0060776f00e72df3352",
+     "first_divergence": null
+    },
+    {
+     "job": 5,
+     "id": "gold_multi_turn_retry",
+     "exact": true,
+     "prompt_tokens": 220,
+     "completion_tokens": 216,
+     "token_sha256": "01ec4f67d532e61a3522936699608081e129a92b107ee0060776f00e72df3352",
+     "ref_token_sha256": "01ec4f67d532e61a3522936699608081e129a92b107ee0060776f00e72df3352",
+     "first_divergence": null
+    },
+    {
+     "job": 6,
+     "id": "gold_multi_turn_retry",
+     "exact": true,
+     "prompt_tokens": 220,
+     "completion_tokens": 216,
+     "token_sha256": "01ec4f67d532e61a3522936699608081e129a92b107ee0060776f00e72df3352",
+     "ref_token_sha256": "01ec4f67d532e61a3522936699608081e129a92b107ee0060776f00e72df3352",
+     "first_divergence": null
+    },
+    {
+     "job": 7,
+     "id": "gold_multi_turn_retry",
+     "exact": true,
+     "prompt_tokens": 220,
+     "completion_tokens": 216,
+     "token_sha256": "01ec4f67d532e61a3522936699608081e129a92b107ee0060776f00e72df3352",
+     "ref_token_sha256": "01ec4f67d532e61a3522936699608081e129a92b107ee0060776f00e72df3352",
+     "first_divergence": null
+    }
+   ]
+  },
+  {
+   "pattern": "mixed_prompts_8x",
+   "requests": 8,
+   "exact": 8,
+   "all_exact": true,
+   "rows": [
+    {
+     "job": 0,
+     "id": "gold_code_merge_intervals",
+     "exact": true,
+     "prompt_tokens": 185,
+     "completion_tokens": 256,
+     "token_sha256": "2e1d1d915ff55e35095f3f4c4331f2fde9f0f6a24af5fa58de84467f74125f03",
+     "ref_token_sha256": "2e1d1d915ff55e35095f3f4c4331f2fde9f0f6a24af5fa58de84467f74125f03",
+     "first_divergence": null
+    },
+    {
+     "job": 1,
+     "id": "gold_prose_ram_vram",
+     "exact": true,
+     "prompt_tokens": 176,
+     "completion_tokens": 155,
+     "token_sha256": "3675800e89312bab273c555037e46e4826352d52890b541466e5f3ffb5f417c4",
+     "ref_token_sha256": "3675800e89312bab273c555037e46e4826352d52890b541466e5f3ffb5f417c4",
+     "first_divergence": null
+    },
+    {
+     "job": 2,
+     "id": "gold_tool_calc",
+     "exact": true,
+     "prompt_tokens": 674,
+     "completion_tokens": 97,
+     "token_sha256": "ca6e83da8fd76d4b0437b905bc77443fae53245a155714a064e624e10bde3d76",
+     "ref_token_sha256": "ca6e83da8fd76d4b0437b905bc77443fae53245a155714a064e624e10bde3d76",
+     "first_divergence": null
+    },
+    {
+     "job": 3,
+     "id": "gold_multi_turn_retry",
+     "exact": true,
+     "prompt_tokens": 220,
+     "completion_tokens": 216,
+     "token_sha256": "01ec4f67d532e61a3522936699608081e129a92b107ee0060776f00e72df3352",
+     "ref_token_sha256": "01ec4f67d532e61a3522936699608081e129a92b107ee0060776f00e72df3352",
+     "first_divergence": null
+    },
+    {
+     "job": 4,
+     "id": "gold_long_4k",
+     "exact": true,
+     "prompt_tokens": 7942,
+     "completion_tokens": 29,
+     "token_sha256": "9131e430d128a75b633aabcddb97574f0303681e48e0d5d53b4e245da0c11b7f",
+     "ref_token_sha256": "9131e430d128a75b633aabcddb97574f0303681e48e0d5d53b4e245da0c11b7f",
+     "first_divergence": null
+    },
+    {
+     "job": 5,
+     "id": "gold_long_8k",
+     "exact": true,
+     "prompt_tokens": 8595,
+     "completion_tokens": 40,
+     "token_sha256": "048478301a4a448a7c93192a1b79a4293bbba0da9a709e23d7b3d08a5b8c0db2",
+     "ref_token_sha256": "048478301a4a448a7c93192a1b79a4293bbba0da9a709e23d7b3d08a5b8c0db2",
+     "first_divergence": null
+    },
+    {
+     "job": 6,
+     "id": "gold_code_merge_intervals",
+     "exact": true,
+     "prompt_tokens": 185,
+     "completion_tokens": 256,
+     "token_sha256": "2e1d1d915ff55e35095f3f4c4331f2fde9f0f6a24af5fa58de84467f74125f03",
+     "ref_token_sha256": "2e1d1d915ff55e35095f3f4c4331f2fde9f0f6a24af5fa58de84467f74125f03",
+     "first_divergence": null
+    },
+    {
+     "job": 7,
+     "id": "gold_prose_ram_vram",
+     "exact": true,
+     "prompt_tokens": 176,
+     "completion_tokens": 155,
+     "token_sha256": "3675800e89312bab273c555037e46e4826352d52890b541466e5f3ffb5f417c4",
+     "ref_token_sha256": "3675800e89312bab273c555037e46e4826352d52890b541466e5f3ffb5f417c4",
+     "first_divergence": null
+    }
+   ]
+  }
+ ]
+}

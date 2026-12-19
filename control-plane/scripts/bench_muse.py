@@ -38,6 +38,7 @@ import string
 import subprocess
 import sys
 import threading
+import uuid
 import time
 import urllib.error
 import urllib.request
@@ -334,6 +335,75 @@ class Server:
         dec_t = (rec["t_last"] - rec["t_first"]) if rec["t_first"] and rec["t_last"] else 0.0
         rec["decode_time"] = dec_t
         rec["decode_tps"] = round((ct - 1) / dec_t, 3) if ct and ct > 1 and dec_t > 0 else None
+        return rec
+
+    def chat_full(self, messages, max_tokens, temperature=None, extra=None,
+                  tools=None, timeout=None):
+        """Non-streaming chat with raw token IDs + logprobs (parity/determinism)."""
+        temp = self.cfg.get("temperature", 0.0) if temperature is None else temperature
+        body = {
+            "model": self.model,
+            "messages": messages,
+            "max_tokens": int(max_tokens),
+            "stream": False,
+            "temperature": float(temp),
+            "logprobs": True,
+            "top_logprobs": 20,
+            "return_token_ids": True,
+            "return_tokens_as_token_ids": True,
+        }
+        body.update(self.extra_body)
+        if tools:
+            body["tools"] = tools
+        if extra:
+            body.update(extra)
+        rec = {
+            "ttft": None, "t_first": None, "t_last": None, "content": "", "reasoning": "",
+            "tool_calls": [], "finish": None, "usage": {}, "error": None, "http": None,
+            "reasoning_chars": 0, "aborted": False, "token_ids": [],
+            "prompt_token_ids": [], "logprobs": [],
+        }
+        t0 = time.monotonic()
+        status, data, wall = self.post_json(body, timeout=timeout or self.default_timeout)
+        rec["http"] = status
+        if not isinstance(data, dict):
+            rec["error"] = f"HTTP {status}: {str(data)[:500]}"
+        elif status != 200:
+            rec["error"] = f"HTTP {status}: {json.dumps(data)[:500]}"
+        else:
+            try:
+                ch = (data.get("choices") or [{}])[0]
+                msg = ch.get("message") or {}
+                rec["content"] = msg.get("content") or ""
+                rec["reasoning"] = msg.get("reasoning") or msg.get("reasoning_content") or ""
+                rec["finish"] = ch.get("finish_reason")
+                tcs = []
+                for tc in msg.get("tool_calls") or []:
+                    fn = tc.get("function") or {}
+                    tcs.append({"name": fn.get("name") or "",
+                                "arguments": fn.get("arguments") or ""})
+                rec["tool_calls"] = tcs
+                rec["usage"] = data.get("usage") or {}
+                rec["token_ids"] = ch.get("token_ids") or []
+                rec["prompt_token_ids"] = data.get("prompt_token_ids") or []
+                rec["logprobs"] = (ch.get("logprobs") or {}).get("content") or []
+            except Exception as e:  # noqa
+                rec["error"] = f"parse error: {e!r}"
+        t_end = time.monotonic()
+        rec["t0"], rec["t_end"] = t0, t_end
+        rec["wall"] = t_end - t0
+        rec["ttft"] = rec["wall"]
+        rec["t_first"] = t_end
+        rec["t_last"] = t_end
+        usage = rec["usage"] or {}
+        rec["prompt_tokens"] = usage.get("prompt_tokens")
+        rec["completion_tokens"] = usage.get("completion_tokens")
+        rec["reasoning_tokens"] = (
+            (usage.get("completion_tokens_details") or {}).get("reasoning_tokens")
+        )
+        rec["decode_time"] = 0.0
+        rec["decode_tps"] = None
+        rec["reasoning_chars"] = len(rec["reasoning"])
         return rec
 
     def post_json(self, body, timeout=300):
@@ -1023,6 +1093,7 @@ def run_soak(cfg, srv, suite, watch, abort_event):
 
 
 def _parity_record(r):
+    token_ids = r.get("token_ids") or []
     return {
         "content": r["content"],
         "content_sha256": sha256_text(r["content"]),
@@ -1031,6 +1102,12 @@ def _parity_record(r):
         "completion_tokens": r["completion_tokens"],
         "prompt_tokens": r["prompt_tokens"],
         "reasoning_sha256": sha256_text(r["reasoning"]),
+        "token_ids": token_ids,
+        "token_ids_sha256": sha256_text(json.dumps(token_ids)) if token_ids else None,
+        "prompt_token_ids_sha256": (
+            sha256_text(json.dumps(r.get("prompt_token_ids") or []))
+            if r.get("prompt_token_ids") else None
+        ),
     }
 
 
@@ -1044,6 +1121,13 @@ def _compare_parity(cur, ref):
         diffs.append("finish")
     if cur.get("completion_tokens") != ref.get("completion_tokens"):
         diffs.append("completion_tokens")
+    if cur.get("reasoning_sha256") != ref.get("reasoning_sha256"):
+        diffs.append("reasoning")
+    if cur.get("token_ids_sha256") or ref.get("token_ids_sha256"):
+        if cur.get("token_ids_sha256") != ref.get("token_ids_sha256"):
+            diffs.append("token_ids")
+    if cur.get("prompt_tokens") != ref.get("prompt_tokens"):
+        diffs.append("prompt_tokens")
     return diffs
 
 
@@ -1057,33 +1141,80 @@ def run_parity(cfg, srv, suite, watch, abort_event, capture_ref=None, ref_overri
         prompts.extend(select_prompts(suite, ps))
     temp = c.get("temperature", 0.0)
     seed = c.get("seed", cfg.get("seed", 1234))
+    repeats = max(1, int(c.get("repeats", 1)))
+    salt_requests = bool(c.get("salt_requests", False))
+    capture_token_ids = bool(c.get("capture_token_ids", False))
     rows = []
     current = {}
+    repeat_mismatches = []
+    repeats_exact = 0
     for entry in prompts:
         if abort_event.is_set():
             break
         messages = build_prompt_messages(entry, suite)
         tools = resolve_tools(entry, suite)
         max_tokens = int(c.get("max_tokens_override") or entry.get("max_tokens", 128))
-        m0 = srv.metrics()
-        r = srv.chat(messages, max_tokens, temperature=temp,
-                     extra={"seed": int(seed)}, tools=tools, abort_event=abort_event)
-        m1 = srv.metrics()
-        dm = delta_metrics(m0, m1)
-        rec = _parity_record(r)
-        rec["error"] = r["error"]
-        rec["ttft_s"] = round(r["ttft"], 3)
-        rec["accept_len"] = spec_stats(dm, int(cfg.get("spec_k", DEFAULT_SPEC_K)),
-                                       r["completion_tokens"] or 0, r["decode_time"])["accept_len"]
+        run_recs = []
+        run_raw = []
+        for rep in range(repeats):
+            if abort_event.is_set():
+                break
+            extra = {"seed": int(seed)}
+            if salt_requests:
+                extra["cache_salt"] = uuid.uuid4().hex
+            m0 = srv.metrics()
+            if capture_token_ids:
+                r = srv.chat_full(messages, max_tokens, temperature=temp,
+                                  extra=extra, tools=tools)
+            else:
+                r = srv.chat(messages, max_tokens, temperature=temp,
+                             extra=extra, tools=tools, abort_event=abort_event)
+            m1 = srv.metrics()
+            dm = delta_metrics(m0, m1)
+            rec = _parity_record(r)
+            rec["error"] = r["error"]
+            rec["ttft_s"] = round(r["ttft"], 3)
+            rec["accept_len"] = spec_stats(dm, int(cfg.get("spec_k", DEFAULT_SPEC_K)),
+                                           r["completion_tokens"] or 0, r["decode_time"])["accept_len"]
+            run_recs.append(rec)
+            run_raw.append(r)
+        r = run_raw[0] if run_raw else {"error": "aborted"}
+        rec = run_recs[0] if run_recs else _parity_record(r)
+        rep_ok = len(run_recs) == repeats
+        for i in range(1, len(run_recs)):
+            diffs = _compare_parity(run_recs[i], run_recs[0])
+            if diffs:
+                rep_ok = False
+                first_div = None
+                if "token_ids" in diffs:
+                    a_ids = run_recs[0].get("token_ids") or []
+                    b_ids = run_recs[i].get("token_ids") or []
+                    j = next((k for k, (x, y) in enumerate(zip(a_ids, b_ids)) if x != y),
+                             min(len(a_ids), len(b_ids)))
+                    first_div = {"index": j,
+                                 "tokens": [a_ids[j] if j < len(a_ids) else None,
+                                            b_ids[j] if j < len(b_ids) else None],
+                                 "lengths": [len(a_ids), len(b_ids)]}
+                repeat_mismatches.append({
+                    "id": entry.get("id"), "run": i, "diff": diffs,
+                    "first_divergence": first_div,
+                })
+        if rep_ok:
+            repeats_exact += 1
         current[entry.get("id")] = rec
         rows.append({
             "id": entry.get("id"), "category": entry.get("category"), "ok": r["error"] is None,
             "content_sha256": rec["content_sha256"], "completion_tokens": r["completion_tokens"],
+            "token_ids_sha256": rec.get("token_ids_sha256"),
             "finish": r["finish"], "tool_calls": len(r["tool_calls"]),
             "ttft_s": rec["ttft_s"], "error": r["error"],
+            "repeats": len(run_recs), "repeat_exact": rep_ok,
         })
         log(f"PARITY {entry.get('id')}: {'captured' if capture_ref else 'ran'} "
-            f"ct={r['completion_tokens']} sha={rec['content_sha256'][:12]}")
+            f"ct={r['completion_tokens']} rep={len(run_recs)}/{repeats} "
+            f"exact={rep_ok} sha={rec['content_sha256'][:12]}")
+    repeats_ok = (repeats == 1 and not repeat_mismatches) or (
+        repeats_exact == len(prompts) and not repeat_mismatches and len(prompts) > 0)
     ref_path = capture_ref or ref_override or (resolve_path(c["reference"]) if c.get("reference") else None)
     capture = bool(capture_ref)
     if capture:
@@ -1091,22 +1222,33 @@ def run_parity(cfg, srv, suite, watch, abort_event, capture_ref=None, ref_overri
             "created": time.strftime("%Y-%m-%dT%H:%M:%S"),
             "base_url": srv.base, "model": srv.model, "temperature": temp, "seed": seed,
             "reasoning_effort": cfg.get("reasoning_effort", DEFAULT_REASONING_EFFORT),
+            "repeats": repeats, "capture_token_ids": capture_token_ids,
             "prompts": current,
         }
         os.makedirs(os.path.dirname(os.path.abspath(ref_path)), exist_ok=True)
         with open(ref_path, "w", encoding="utf-8") as f:
             json.dump(payload, f, indent=1)
-        ok = bool(current) and all(r["ok"] for r in rows)
-        gates = {"parity_captured": ok}
+        ok = bool(current) and all(r["ok"] for r in rows) and repeats_ok
+        gates = {"parity_captured": ok, "parity_repeats": repeats_ok}
         flags = [] if ok else ["PARITY_REQ_FAIL"]
-        summary = {"mode": "capture", "reference": ref_path, "captured": len(current)}
+        if not repeats_ok:
+            flags.append("PARITY_REPEAT_MISMATCH")
+        summary = {"mode": "capture", "reference": ref_path, "captured": len(current),
+                   "prompts": len(prompts),
+                   "repeats": repeats, "repeat_exact_prompts": repeats_exact,
+                   "repeat_mismatches": repeat_mismatches[:20]}
     else:
         if not ref_path or not os.path.exists(ref_path):
             ok = False
-            gates = {"parity": False}
+            gates = {"parity": False, "parity_repeats": repeats_ok}
             flags = ["NO_PARITY_REFERENCE"]
+            if not repeats_ok:
+                flags.append("PARITY_REPEAT_MISMATCH")
             summary = {
                 "mode": "compare", "reference": ref_path, "captured": len(current),
+                "prompts": len(prompts),
+                "repeats": repeats, "repeat_exact_prompts": repeats_exact,
+                "repeat_mismatches": repeat_mismatches[:20],
                 "note": "capture a greedy reference first with --capture-ref results/greedy_ref.json",
             }
             log("PARITY no reference file:", ref_path)
@@ -1132,14 +1274,20 @@ def run_parity(cfg, srv, suite, watch, abort_event, capture_ref=None, ref_overri
                 if pid not in current:
                     mismatches.append({"id": pid, "diff": ["missing_in_current"]})
             ok = matched == len(current) and not mismatches and bool(current)
-            gates = {"parity": ok}
+            gates = {"parity": ok, "parity_repeats": repeats_ok}
             flags = [] if ok else ["PARITY_MISMATCH"]
+            if not repeats_ok:
+                flags.append("PARITY_REPEAT_MISMATCH")
             summary = {
                 "mode": "compare", "reference": ref_path, "matched": matched,
                 "total": len(current), "mismatches": mismatches[:20],
+                "prompts": len(prompts),
+                "repeats": repeats, "repeat_exact_prompts": repeats_exact,
+                "repeat_mismatches": repeat_mismatches[:20],
             }
-            log(f"PARITY compare: {matched}/{len(current)} exact matches")
-    ok = ok and all(r["ok"] for r in rows)
+            log(f"PARITY compare: {matched}/{len(current)} exact matches; "
+                f"repeat exact {repeats_exact}/{len(prompts)}")
+    ok = ok and repeats_ok and all(r["ok"] for r in rows)
     return {"ok": ok, "rows": rows, "gates": gates, "flags": flags, "summary": summary,
             "current": current if not capture else None}
 
@@ -1428,6 +1576,7 @@ def run_config(cfg_path, only=None, out_path=None, capture_ref=None, ref=None,
     if "parity" in results and results["parity"].get("summary"):
         ps = results["parity"]["summary"]
         flat["parity"] = f"{ps.get('matched', ps.get('captured'))}/{ps.get('total', ps.get('captured'))}"
+        flat["parity_repeats_exact"] = f"{ps.get('repeat_exact_prompts')}/{ps.get('prompts')}"
     summary["flat"] = flat
 
     # resolve output path
