@@ -3,7 +3,7 @@
   "base_url": "http://127.0.0.1:8806",
   "model": "muse-glimmer-1.5-30b",
   "reasoning_effort": "low",
-  "extra_body": {"reasoning_effort": "low"},
+  "extra_body": {"reasoning_effort": "low", "chat_template_kwargs": {"current_date": "2026-12-19"}},
   "temperature": 0.0,
   "seed": 20261219,
   "spec_k": 15,
