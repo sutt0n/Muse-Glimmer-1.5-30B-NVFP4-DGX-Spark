@@ -32,7 +32,7 @@ plt.rcParams.update({
 
 def load(name):
     p = os.path.join(RES, name)
-    return json.load(open(p)) if os.path.exists(p) else None
+    return json.load(open(p, encoding="utf-8-sig")) if os.path.exists(p) else None
 
 
 def head(fig, title, sub=SUB):
@@ -53,7 +53,7 @@ def bars(ax, xs, vals, color, labels=True, fmt="{:.0f}", width=0.6, offset=0.0):
 
 # ---------------------------------------------------------------- 1. concurrency
 def chart_concurrency():
-    d = load("sweep.json")
+    d = load("sweep_final.json") or load("sweep.json")
     if not d:
         return
     rows = d["rows"]
@@ -73,8 +73,8 @@ def chart_concurrency():
                     fontsize=12, color=INK, fontweight="bold")
     for a, t in ((a1, "Total throughput, all streams (tok/s)"), (a2, "Throughput per stream (tok/s)")):
         a.set_xscale("log", base=2)
-        a.set_xticks([1, 2, 4, 8, 16, 32])
-        a.set_xticklabels(["1", "2", "4", "8", "16", "32"])
+        a.set_xticks([1, 2, 4, 8, 16, 32, 64])
+        a.set_xticklabels(["1", "2", "4", "8", "16", "32", "64"])
         a.set_xlabel("Concurrent requests")
         a.set_title(t, loc="left", fontsize=14, color=INK)
         a.set_ylim(bottom=0)
@@ -84,8 +84,8 @@ def chart_concurrency():
     fig.text(0.01, -0.04, "Total = every token the server generated per second (steady state). Per stream = each "
              "request's own speed after its first token (median), so it can exceed the total at 1 request.",
              fontsize=11, color=INK2)
-    head(fig, "Throughput from 1 to 32 concurrent requests",
-         SUB + "; reasoning_effort low, closed loop, unique prompts")
+    head(fig, "Throughput from 1 to 64 concurrent requests",
+         SUB + "; Opt5a final recipe; reasoning_effort low, closed loop, unique prompts")
     fig.tight_layout()
     fig.savefig(os.path.join(HERE, "concurrency.png"))
     plt.close(fig)
@@ -93,10 +93,25 @@ def chart_concurrency():
 
 # ---------------------------------------------------------------- 2. categories
 def chart_categories():
-    d = load("suite.json")
-    if not d:
-        return
-    summ = d["summary"]
+    ds = [d for d in (load(f"suite_opt5a_r{i}.json") for i in (1, 2, 3)) if d]
+    if ds:
+        base = ds[0]
+        summ = {}
+        for c, base_c in base["summary"].items():
+            vals = [d["summary"][c] for d in ds if c in d["summary"]]
+            if not vals:
+                continue
+            x = dict(base_c)
+            x["throughput_median_tps"] = statistics.median(v["throughput_median_tps"] for v in vals)
+            x["ttft_median_s"] = statistics.median(v["ttft_median_s"] for v in vals)
+            summ[c] = x
+        label = "Opt5a 3-run median"
+    else:
+        d = load("suite.json")
+        if not d:
+            return
+        summ = d["summary"]
+        label = "day-0 baseline"
     order = [c for c in ("code", "prose", "math", "json", "narrative", "sql", "tool", "image") if c in summ]
     names = {"code": "Code", "prose": "Prose", "math": "Math", "json": "JSON", "narrative": "Narrative",
              "sql": "SQL", "tool": "Tool call", "image": "Vision"}
@@ -117,7 +132,7 @@ def chart_categories():
         a.set_xlim(0, max(v for v in vals if v is not None) * 1.25)
     a2.set_yticklabels([])
     pass_txt = ", ".join(f"{names[c]} {summ[c]['pass']}/{summ[c]['n']}" for c in order)
-    head(fig, "Throughput and first-token time by prompt type", SUB + "; one request at a time, reasoning_effort low")
+    head(fig, "Throughput and first-token time by prompt type", SUB + f"; {label}, one request at a time, reasoning_effort low")
     fig.text(0.01, -0.04, "Checks passed: " + pass_txt, fontsize=11, color=INK2)
     fig.tight_layout()
     fig.savefig(os.path.join(HERE, "categories.png"))
@@ -126,7 +141,7 @@ def chart_categories():
 
 # ---------------------------------------------------------------- 3. long context
 def chart_long():
-    d = load("suite_long.json")
+    d = load("suite_long_final.json") or load("suite_long.json")
     if not d:
         return
     rows = [r for r in d["rows"] if r["category"] == "long_ctx" and r.get("ttft_s")]
@@ -162,7 +177,7 @@ def chart_long():
     a2.set_title("Cold prefill throughput (prompt tok/s)", loc="left", fontsize=14, color=INK)
     a2.grid(axis="x", visible=False)
     a2.set_xlabel("Prompt length (tokens)")
-    head(fig, "Long prompts: prefill and first-token time", SUB + "; cold prompts are unique, the repeat reuses the 103K prefix")
+    head(fig, "Long prompts: prefill and first-token time", SUB + "; Opt5a final recipe; cold prompts are unique, the repeat reuses the 103K prefix")
     fig.tight_layout()
     fig.savefig(os.path.join(HERE, "long_context.png"))
     plt.close(fig)
@@ -170,7 +185,7 @@ def chart_long():
 
 # ---------------------------------------------------------------- 4. KV pool
 def chart_kv():
-    d = load("kv_pool.json")
+    d = load("kv_pool_final.json") or load("kv_pool.json")
     if not d:
         return
     fig = plt.figure(figsize=(13, 3.9))
@@ -243,7 +258,75 @@ def chart_drafter():
     plt.close(fig)
 
 
+# ---------------------------------------------------------------- 6. deterministic stack
+def chart_deterministic():
+    d = load("deterministic_comparison.json")
+    if not d:
+        return
+    prof = d["profiles"]
+    keys = ["opt5a", "e3", "humming_ordered_screen"]
+    labels = ["Opt5a", "E3", "Humming\nordered*"]
+    cols = [S1, S2, S3]
+    fig, (a1, a2, a3) = plt.subplots(1, 3, figsize=(16, 5.4), gridspec_kw={"width_ratios": [0.85, 1.75, 1.05]})
+    # C1 step time
+    xs = list(range(len(keys)))
+    vals = [prof[k]["c1_ms"] for k in keys]
+    a1.bar(xs, vals, color=cols, width=0.62)
+    a1.axhline(78.0, color=INK2, ls="--", lw=1.2)
+    a1.text(-0.42, 79.0, "target 78 ms", va="bottom", ha="left", fontsize=9.5, color=INK2)
+    for x, v in zip(xs, vals):
+        a1.text(x, v, f"{v:.1f}", ha="center", va="bottom", fontsize=11, color=INK)
+    a1.set_xticks(xs)
+    a1.set_xticklabels(labels, fontsize=10)
+    a1.set_ylim(0, 92)
+    a1.set_ylabel("ms/step")
+    a1.set_title("C1 step time (lower better)", loc="left", fontsize=14, color=INK)
+    a1.grid(axis="x", visible=False)
+    # concurrency
+    metrics = [("c32_code", "C32 code"), ("c32_prose", "C32 prose"),
+               ("c64_code", "C64 code"), ("c64_prose", "C64 prose")]
+    width = 0.24
+    all_vals = []
+    for pi, k in enumerate(keys):
+        off = (pi - (len(keys) - 1) / 2) * width
+        vv = [prof[k][m] for m, _ in metrics]
+        all_vals.extend(vv)
+        a2.bar([i + off for i in range(len(metrics))], vv, width=width * 0.92,
+               color=cols[pi], label=prof[k]["label"])
+        for i, v in enumerate(vv):
+            a2.text(i + off, v, f"{v:.0f}", ha="center", va="bottom", fontsize=8, rotation=90, color=INK)
+    a2.set_xticks(range(len(metrics)))
+    a2.set_xticklabels([lab for _, lab in metrics], fontsize=10)
+    a2.set_ylabel("aggregate tok/s")
+    a2.set_ylim(0, max(all_vals) * 1.28)
+    a2.set_title("Concurrent throughput (C32/C64)", loc="left", fontsize=14, color=INK)
+    a2.grid(axis="x", visible=False)
+    a2.legend(loc="upper left", fontsize=8)
+    # prefill
+    pm = [("prefill_32k_s", "32K"), ("prefill_100k_s", "100K")]
+    for pi, k in enumerate(("opt5a", "e3")):
+        off = (pi - 0.5) * 0.32
+        vv = [prof[k][m] for m, _ in pm]
+        a3.bar([i + off for i in range(len(pm))], vv, width=0.30, color=cols[pi], label=prof[k]["label"])
+        for i, v in enumerate(vv):
+            a3.text(i + off, v, f"{v:.1f}s", ha="center", va="bottom", fontsize=10, color=INK)
+    a3.set_xticks(range(len(pm)))
+    a3.set_xticklabels([lab for _, lab in pm], fontsize=10)
+    a3.set_ylabel("cold TTFT (s)")
+    a3.set_ylim(0, max(prof["opt5a"]["prefill_100k_s"], prof["e3"]["prefill_100k_s"]) * 1.22)
+    a3.set_title("Cold prefill (lower better)", loc="left", fontsize=14, color=INK)
+    a3.grid(axis="x", visible=False)
+    a3.legend(loc="upper left", fontsize=8)
+    head(fig, "Deterministic stack on one DGX Spark", SUB + "; measured on this Spark 2026-12-19/20")
+    fig.text(0.01, -0.08, "*Humming ordered Stream-K screen: deterministic (60/60 exact) and fast, but parity vs E3 "
+             "2/10 with 6 non-tie divergences; not promoted. Prefill not run on screen candidate.",
+             fontsize=10.5, color=INK2)
+    fig.tight_layout()
+    fig.savefig(os.path.join(HERE, "deterministic.png"))
+    plt.close(fig)
+
+
 if __name__ == "__main__":
-    for f in (chart_concurrency, chart_categories, chart_long, chart_kv, chart_drafter):
+    for f in (chart_concurrency, chart_categories, chart_long, chart_kv, chart_drafter, chart_deterministic):
         f()
         print("ok", f.__name__)

@@ -1,0 +1,47 @@
+{
+  "description": "Measured DGX Spark comparisons for Muse Glimmer 1.5 30B NVFP4 + DFlash-2. Opt5a is the fast nondeterministic Humming recipe; E3 is the deterministic flashinfer_cutedsl+b12x production baseline; humming_ordered_screen is the deterministic ordered-Stream-K Humming screen candidate (not promoted; parity vs E3 2/10 with 6 non-tie divergences).",
+  "profiles": {
+    "opt5a": {
+      "label": "Opt5a (Humming, non-det)",
+      "c1_tps": 92.715,
+      "c1_ms": 73.82,
+      "c32_code": 1137.7,
+      "c32_prose": 567.7,
+      "c64_code": 1276.1,
+      "c64_prose": 790.0,
+      "prefill_32k_s": 16.147,
+      "prefill_100k_s": 71.568,
+      "parity": "3/10 repeats"
+    },
+    "e3": {
+      "label": "Deterministic E3",
+      "c1_tps": 106.39,
+      "c1_ms": 80.015,
+      "c32_code": 1023.6,
+      "c32_prose": 475.7,
+      "c64_code": 1092.2,
+      "c64_prose": 626.2,
+      "prefill_32k_s": 23.019,
+      "prefill_100k_s": 92.14,
+      "parity": "10/10 exact"
+    },
+    "humming_ordered_screen": {
+      "label": "Humming ordered screen*",
+      "c1_tps": 109.185,
+      "c1_ms": 77.55,
+      "c32_code": 1204.9,
+      "c32_prose": 572.7,
+      "c64_code": 1281.7,
+      "c64_prose": 789.6,
+      "prefill_32k_s": null,
+      "prefill_100k_s": null,
+      "parity": "6/6 prompts, 60/60 repeats; 2/10 vs E3"
+    }
+  },
+  "sources": {
+    "opt5a": "control-plane/results/capacity-sweep.json, control-plane/results/prefill-needles.json",
+    "e3": "control-plane/results/baseline-e3-capacity.json, control-plane/results/baseline-e3-prefill.json",
+    "humming_ordered_screen": "control-plane/results/humming-ordered-c1.json, control-plane/results/humming-ordered-capacity-screen.json, control-plane/results/det_humming_ordered.json, control-plane/results/parity-humming-ordered-vs-e3.json",
+    "note": "* Humming ordered is a text-only screen candidate; prefill/needles/full production-vision confirmation not run; parity vs E3 failed with 6 non-tie divergences, so not promoted."
+  }
+}

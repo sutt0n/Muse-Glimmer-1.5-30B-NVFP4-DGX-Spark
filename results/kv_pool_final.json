@@ -1,0 +1,17 @@
+{
+  "source": "E3 deterministic production restore startup log vllm_20261220_064924.log (MEM_FRAC 0.84, FP8 KV)",
+  "pool_tokens": 10349020,
+  "pool_tokens_all_boots": {
+    "Humming ordered screen (MEM_FRAC 0.74)": 9735115,
+    "E3 deterministic production": 10349020
+  },
+  "max_len": 1048576,
+  "kv_dtype": "FP8",
+  "kv_gib": 69.18,
+  "mem_frac": 0.84,
+  "weights_runtime_gib": 24.71,
+  "act_graph_gib": 8.28,
+  "os_gib": 19.46,
+  "total_gib": 121.63,
+  "note": "Startup log: consumed weights+non-torch 24.71 GiB, peak activation 8.28 GiB, KV 10,349,020 tokens / 69.18 GiB; OS+headroom = 121.63 - 24.71 - 8.28 - 69.18 = 19.46 GiB."
+}

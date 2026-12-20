@@ -34,6 +34,12 @@ Sources of numbers, in order of authority:
 > ~1.4–2 ms; all tested levers and kernel alternates failed parity or performance gates
 > (see PLAN.md plateau and ledger.jsonl). Recipe Opt5a numbers below are the lossy,
 > nondeterministic reference, not the current production deterministic profile.
+> **Ordered Stream-K candidate (2026-12-20):** patching Humming's epilogue to strict
+> serialized slice barriers restored determinism (6/6 prompts, 60/60 repeats exact, 0.0
+> logprob delta) with C1 **109.2 tok/s / 77.55 ms**, C32 **1204.9/572.7**, C64
+> **1281.7/789.6** tok/s on the text-only screen profile; parity vs E3 was only **2/10**
+> with 6 non-tie margins (0.1875–0.625), so it is **not promoted**; production E3 was
+> restored healthy.
 
 ---
 

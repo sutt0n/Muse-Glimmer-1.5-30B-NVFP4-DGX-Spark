@@ -47,6 +47,7 @@ SERVED=${SERVED:-muse-glimmer-1.5-30b}
 VLLM_IMAGE=${VLLM_IMAGE:-vllm/vllm-openai:nightly-bbeefbde4d0914d96e92674cce4458e0bcce4b22}
 SGLANG_IMAGE=${SGLANG_IMAGE:-lmsysorg/sglang:dev-cu13-muse-glimmer-15}
 VLLM_PY=/usr/local/lib/python3.14/dist-packages/vllm   # the nightly image is Python 3.14
+HUMMING_PY=/usr/local/lib/python3.14/dist-packages/humming
 CACHE_DIR=${CACHE_DIR:-$HERE/cache}
 
 ENGINE=vllm
@@ -107,7 +108,9 @@ for e in VLLM_BATCH_INVARIANT VLLM_STRICT_QUANT_SCHEME VLLM_USE_BREAKABLE_CUDAGR
          MUSE_STAIRCUT_MIN_GAIN MUSE_STAIRCUT_LOG_EVERY \
          MUSE_STAIRCUT_KEEP_C1_FULL MUSE_STAIRCUT_CTX_BELOW \
          MUSE_DFLASH_SELECTOR_TOP_K MUSE_DFLASH_OUTPUT_MULTIPLIER \
-         MUSE_DFLASH_FINAL_LOGIT_SOFTCAP; do
+         MUSE_DFLASH_FINAL_LOGIT_SOFTCAP \
+         HUMMING_CACHE_DIR MUSE_HUMMING_ORDERED_STREAMK \
+         MUSE_HUMMING_DISABLE_STREAM_K; do
   val=$(printenv "$e" || true)
   [ -n "$val" ] && COMMON+=(-e "$e=$val")
 done
@@ -122,6 +125,10 @@ if [ "$ENGINE" = "vllm" ]; then
     [ -f "$HERE/overlay/vllm/adaptive_verification.py" ] && OVERLAY_MOUNTS+=(-v "$HERE/overlay/vllm/adaptive_verification.py:$VLLM_PY/v1/worker/gpu/spec_decode/adaptive_verification.py:ro")
     [ -f "$HERE/overlay/vllm/triton_unified_attention.py" ] && OVERLAY_MOUNTS+=(-v "$HERE/overlay/vllm/triton_unified_attention.py:$VLLM_PY/v1/attention/ops/triton_unified_attention.py:ro")
     [ -f "$HERE/overlay/vllm/dflash2_config.py" ] && OVERLAY_MOUNTS+=(-v "$HERE/overlay/vllm/dflash2_config.py:$VLLM_PY/v1/worker/gpu/spec_decode/dflash2/config.py:ro")
+  fi
+  if [ "${MUSE_HUMMING_ORDERED_STREAMK:-0}" = "1" ]; then
+    [ -f "$HERE/overlay/humming/pipeline.cuh" ] || { echo "missing $HERE/overlay/humming/pipeline.cuh" >&2; exit 1; }
+    OVERLAY_MOUNTS+=(-v "$HERE/overlay/humming/pipeline.cuh:$HUMMING_PY/include/humming/epilogue/pipeline.cuh:ro")
   fi
   SPEC_ARGS=()
   if [ "$SPEC" = "1" ]; then

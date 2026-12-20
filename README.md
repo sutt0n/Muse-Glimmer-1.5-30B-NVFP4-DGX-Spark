@@ -1,6 +1,6 @@
 # Muse Glimmer 1.5 30B NVFP4 on one DGX Spark: vLLM, DFlash-2, 1M context, 10.2M-token KV pool (17.5M optional)
 
-**Status: tuned recipe (updated 2026-12-19).** Meta's Muse Glimmer 1.5 30B in NVFP4 with its DFlash-2 drafter on a
+**Status: tuned recipe (updated 2026-12-20).** Meta's Muse Glimmer 1.5 30B in NVFP4 with its DFlash-2 drafter on a
 single NVIDIA DGX Spark (GB10, 121.6 GiB unified memory) in vLLM: full 1,048,576-token context per request,
 **10.23M-token FP8 KV pool (9.76x full 1M requests)** by default (**17.52M tokens / 16.71x** via optional split-KV
 INT4 toggle), up to **64 concurrent requests** with zero errors, **1,128 tok/s total code at C32 (+40%)**,
@@ -24,16 +24,34 @@ the exact image, overlay files/diffs and checkpoint revisions, and gives the run
 | Warm boot (`torch.compile` cached) | 558 s (first) / ~228–400 s | **347 s** (`torch.compile 0.3 s`, CUDA graphs `62.9 s`) | **-38% vs first boot** |
 | `MemAvailable` under load | ~20.2 GiB min | **17 GiB steady** through C64 & 500K (`mem_guard` 0 triggers) | Safe headroom |
 
-*Note on the charts below:* `charts/*.png` were generated from the original day-0 baseline JSONs (`results/suite.json`,
-`results/sweep.json`, `results/drafter_k*.json`, `results/suite_long.json`). New verified JSONs are saved alongside
-them as `results/*_final.json`, `results/suite_opt5a_r{1,2,3}.json`, `results/c1_det_opt5*.json`, and
-`results/*_sglang.json`.
+*Note on the charts below:* `charts/concurrency.png`, `categories.png`, `long_context.png`, `kv_pool.png`, and
+`drafter.png` are generated from the Opt5a final results (`results/sweep_final.json`,
+`results/suite_opt5a_r{1,2,3}.json`, `results/suite_long_final.json`, `results/kv_pool_final.json`,
+`results/drafter_k*.json`). `charts/deterministic.png` compares Opt5a, the deterministic E3 base, and the
+ordered-Humming Stream-K screen candidate (see the table below).
 
-![Throughput from 1 to 32 concurrent requests (day-0 baseline)](charts/concurrency.png)
+![Throughput from 1 to 64 concurrent requests (Opt5a final recipe)](charts/concurrency.png)
 
-![Throughput and first-token time by prompt type (day-0 baseline)](charts/categories.png)
+![Throughput and first-token time by prompt type (Opt5a 3-run median)](charts/categories.png)
 
-![KV cache pool and unified-memory budget (day-0 baseline)](charts/kv_pool.png)
+![KV cache pool and unified-memory budget](charts/kv_pool.png)
+
+![Long prompts: prefill and first-token time](charts/long_context.png)
+
+![DFlash-2 draft length: throughput and accepted tokens](charts/drafter.png)
+
+### Deterministic stack on this Spark (2026-12-20)
+
+Measured on the same single DGX Spark; the deterministic E3 profile is the production fallback while the
+ordered-Humming screen candidate is not promoted pending a parity-policy decision.
+
+| Profile | C1 tok/s / ms/step | C32 code / prose | C64 code / prose | Cold 32K / 100K | Parity / repeatability | Status |
+|---|---:|---:|---:|---:|---|---|
+| Opt5a (`Humming` W4A16+W4A4) | 92.7 / 73.82 | 1,137.7 / 567.7 | 1,276.1 / 790.0 | 16.15 s / 71.57 s | 3/10 repeats | Fast reference; nondeterministic |
+| E3 deterministic (`flashinfer_cutedsl` + `b12x`) | 106.4 / 80.02 | 1,023.6 / 475.7 | 1,092.2 / 626.2 | 23.02 s / 92.14 s | 10/10 exact; 30/30 repeats; 0.0 logprob Δ | Production fallback |
+| Humming ordered Stream-K screen | 109.2 / 77.55 | 1,204.9 / 572.7 | 1,281.7 / 789.6 | not run | 6/6 prompts, 60/60 repeats exact, 0.0 Δ; parity vs E3 2/10 (6 non-tie) | Screen candidate; not promoted |
+
+![Deterministic stack: C1, concurrent throughput, and prefill](charts/deterministic.png)
 
 For the other platform, see [Muse-Glimmer-1.5-30B-2x-RTX3090](https://github.com/tonyd2wild/Muse-Glimmer-1.5-30B-2x-RTX3090)
 (llama.cpp, INT4 GGUF, with a full measured prompting guide).
