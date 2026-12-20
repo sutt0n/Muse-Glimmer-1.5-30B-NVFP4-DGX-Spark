@@ -2,6 +2,7 @@
 # SPDX-FileCopyrightText: Copyright contributors to the vLLM project
 """Adaptive verification for DSpark speculative decoding."""
 
+import os
 from collections import defaultdict
 from collections.abc import Iterable, Iterator
 from typing import TYPE_CHECKING
@@ -26,6 +27,70 @@ from vllm.v1.worker.gpu.attn_utils import (
 
 logger = init_logger(__name__)
 _PROFILE_REPLAYS = 5
+
+
+def _staircut_settings(num_speculative_steps: int) -> dict | None:
+    """Env-gated StairCut-style adaptive width settings (default OFF).
+
+    MUSE_STAIRCUT=1 enables quantized staircase width selection that uses the
+    measured verify-cost staircase, context-length-scaled draft/verify costs,
+    and a recent EWMA of the online-calibrated acceptance probabilities. The
+    full E3 width is the fallback whenever a narrower staircase width is not
+    predicted to improve tokens/ms by at least MUSE_STAIRCUT_MIN_GAIN.
+    """
+    if os.environ.get("MUSE_STAIRCUT", "0").strip().lower() not in ("1", "true", "yes", "on"):
+        return None
+
+    def _float(name: str, default: float) -> float:
+        raw = os.environ.get(name)
+        if raw is None or not raw.strip():
+            return default
+        try:
+            return float(raw)
+        except ValueError:
+            logger.warning("StairCut: invalid %s=%r, using %s", name, raw, default)
+            return default
+
+    def _int(name: str, default: int) -> int:
+        raw = os.environ.get(name)
+        if raw is None or not raw.strip():
+            return default
+        try:
+            return int(raw)
+        except ValueError:
+            logger.warning("StairCut: invalid %s=%r, using %s", name, raw, default)
+            return default
+
+    raw_widths = os.environ.get("MUSE_STAIRCUT_WIDTHS", "1,3,7,11,15")
+    widths: list[int] = []
+    for part in raw_widths.split(","):
+        part = part.strip()
+        if not part:
+            continue
+        try:
+            w = int(part)
+        except ValueError:
+            continue
+        if 1 <= w <= num_speculative_steps and w not in widths:
+            widths.append(w)
+    if not widths:
+        widths = [num_speculative_steps]
+    widths.sort()
+    ctx_ref = _float("MUSE_STAIRCUT_CTX_REF", float(envs.VLLM_ADAPTIVE_VERIFICATION_PROFILE_CONTEXT_LEN))
+    return {
+        "widths": widths,
+        "ctx_ref": ctx_ref,
+        "ctx_scale": max(0.0, _float("MUSE_STAIRCUT_CTX_SCALE", 0.35)),
+        "draft_ctx_scale": max(0.0, _float("MUSE_STAIRCUT_DRAFT_CTX_SCALE", 0.10)),
+        "accept_ewma": min(1.0, max(0.0, _float("MUSE_STAIRCUT_ACCEPT_EWMA", 0.05))),
+        "accept_blend": min(1.0, max(0.0, _float("MUSE_STAIRCUT_ACCEPT_BLEND", 0.20))),
+        "min_gain": max(1.0, _float("MUSE_STAIRCUT_MIN_GAIN", 1.01)),
+        "log_every": max(0, _int("MUSE_STAIRCUT_LOG_EVERY", 200)),
+        "keep_c1_full": os.environ.get("MUSE_STAIRCUT_KEEP_C1_FULL", "1").strip().lower()
+        not in ("0", "false", "no", "off"),
+        "ctx_below_ref": os.environ.get("MUSE_STAIRCUT_CTX_BELOW", "0").strip().lower()
+        in ("1", "true", "yes", "on"),
+    }
 
 if TYPE_CHECKING:
     from vllm.config import VllmConfig
@@ -374,6 +439,15 @@ class AdaptiveVerificationManager:
         for slot in self._stale_confidences:
             slot.np.fill(1.0)
 
+        # StairCut-style adaptive width (default OFF: None preserves E3 exactly).
+        self._sc = _staircut_settings(self.num_speculative_steps)
+        self._sc_conf_ewma: np.ndarray | None = None
+        self._sc_conf_seen = 0
+        self._sc_steps = 0
+        self._sc_counts: dict[int, int] = defaultdict(int)
+        if self._sc is not None:
+            self._sc_conf_ewma = np.full(self.num_speculative_steps, 0.5)
+
     def warmup_budget_kernel(self) -> None:
         """JIT the draft-budget kernel so the first binding step doesn't compile."""
         capacities = self._batch_draft_capacity[:1].fill_(self.num_speculative_steps)
@@ -480,6 +554,166 @@ class AdaptiveVerificationManager:
             self._cudagraph_limit,
         )
         logger.debug("DSpark cost tables: %s", self.cost_tables)
+        if self._sc is not None:
+            self._staircut_log_startup()
+
+    def _staircut_log_startup(self) -> None:
+        """Log applied StairCut settings and the measured cost staircase."""
+        sc = self._sc
+        draft_cost_ms, verify_cost_ms = self.cost_tables
+        req_points = [r for r in (1, 2, 4, 8, 16, 32, 64) if r < draft_cost_ms.shape[0]]
+        tok_points = [
+            t
+            for t in (8, 16, 32, 64, 128, 256, 384, 512, 768, 1024, 2048, 4096, 8192)
+            if t < verify_cost_ms.shape[0]
+        ]
+        logger.info(
+            "StairCut ENABLED settings=%s cudagraph_limit=%d profiled_ctx=%s "
+            "draft_ms=%s verify_ms=%s",
+            {
+                "widths": sc["widths"],
+                "ctx_ref": sc["ctx_ref"],
+                "ctx_scale": sc["ctx_scale"],
+                "draft_ctx_scale": sc["draft_ctx_scale"],
+                "accept_ewma": sc["accept_ewma"],
+                "accept_blend": sc["accept_blend"],
+                "min_gain": sc["min_gain"],
+                "log_every": sc["log_every"],
+                "keep_c1_full": sc["keep_c1_full"],
+                "ctx_below_ref": sc["ctx_below_ref"],
+            },
+            self._cudagraph_limit,
+            envs.VLLM_ADAPTIVE_VERIFICATION_PROFILE_CONTEXT_LEN,
+            {r: round(float(draft_cost_ms[r]), 3) for r in req_points},
+            {t: round(float(verify_cost_ms[t]), 3) for t in tok_points},
+        )
+
+    def _staircut_choose(
+        self,
+        scheduled_tokens: np.ndarray,
+        scheduled_drafts: np.ndarray,
+        num_non_draft_tokens: np.ndarray,
+        slots: np.ndarray,
+        stale_confidences: np.ndarray,
+        max_draft_budget: int,
+    ) -> tuple[int, float]:
+        """Choose a quantized staircase draft width/budget for this batch.
+
+        Expected committed tokens use a blend of the current step's calibrated
+        acceptance probabilities and a recent per-position EWMA (the online
+        acceptance estimator fits the confidence calibration against actual
+        verification outcomes). Costs use the profiled verify staircase,
+        scaled with the batch's token-weighted mean context length. The full
+        E3 width is the fallback unless a narrower staircase step is predicted
+        to win by at least min_gain.
+        """
+        sc = self._sc
+        assert sc is not None and self._sc_conf_ewma is not None
+        num_reqs = scheduled_drafts.shape[0]
+        active = scheduled_drafts > 0
+        if active.any():
+            conf_mean = stale_confidences[active].mean(axis=0)
+            if self._sc_conf_seen == 0:
+                self._sc_conf_ewma[:] = conf_mean
+            else:
+                a = sc["accept_ewma"]
+                self._sc_conf_ewma[:] = (1.0 - a) * self._sc_conf_ewma + a * conf_mean
+            self._sc_conf_seen += 1
+        eff_conf = np.clip(
+            (1.0 - sc["accept_blend"]) * stale_confidences
+            + sc["accept_blend"] * self._sc_conf_ewma[None, :],
+            0.0,
+            1.0,
+        )
+        eff_survival = np.cumprod(eff_conf.astype(np.float64), axis=1)
+        steps = np.arange(self.num_speculative_steps)
+        valid = steps[None, :] < scheduled_drafts[:, None]
+        eff_scores = np.sort(eff_survival[valid])[::-1][:max_draft_budget]
+
+        ctx = self.req_states.num_computed_tokens_np[slots] + num_non_draft_tokens
+        if ctx.size:
+            weights = np.maximum(scheduled_tokens, 1).astype(np.float64)
+            ctx_mean = float(np.average(ctx.astype(np.float64), weights=weights))
+        else:
+            ctx_mean = 0.0
+        ctx_delta = (ctx_mean - sc["ctx_ref"]) / 32768.0
+        if not sc["ctx_below_ref"]:
+            ctx_delta = max(0.0, ctx_delta)
+        verify_scale = max(0.5, 1.0 + sc["ctx_scale"] * ctx_delta)
+        draft_scale = max(0.5, 1.0 + sc["draft_ctx_scale"] * ctx_delta)
+
+        num_non_draft_tokens_total = int(num_non_draft_tokens.sum())
+        num_sampling_requests = int(
+            np.count_nonzero(
+                self.req_states.num_computed_tokens_np[slots] + num_non_draft_tokens
+                >= self.req_states.prefill_len.np[slots]
+            )
+        )
+        draft_cost_ms, verify_cost_ms = self.cost_tables
+        draft_ms = float(draft_cost_ms[num_reqs]) * draft_scale
+
+        def evaluate(budget: int) -> tuple[int, float, float, float]:
+            b = max(0, min(int(budget), max_draft_budget, eff_scores.shape[0]))
+            estimated = float(num_sampling_requests)
+            if b > 0:
+                estimated += float(np.sum(eff_scores[:b]))
+            verify_ms = float(
+                verify_cost_ms[num_non_draft_tokens_total + b]
+            ) * verify_scale
+            tpm = estimated / (draft_ms + verify_ms)
+            return b, estimated, verify_ms, tpm
+
+        candidates = {min(int(np.minimum(scheduled_drafts, w).sum()), max_draft_budget) for w in sc["widths"]}
+        candidates.add(max_draft_budget)  # full E3 width fallback
+        evaluated = {b: evaluate(b) for b in sorted(candidates)}
+        best_budget = max(sorted(evaluated), key=lambda b: (evaluated[b][3], b))
+        full = evaluated[max_draft_budget]
+        if (
+            best_budget != max_draft_budget
+            and evaluated[best_budget][3] < full[3] * sc["min_gain"]
+        ):
+            chosen_budget = max_draft_budget
+            fallback = True
+        else:
+            chosen_budget = best_budget
+            fallback = False
+
+        chosen = evaluated[chosen_budget]
+        draft_stop_threshold = float(
+            draft_ms / self.num_speculative_steps * chosen[3]
+        )
+        self._sc_steps += 1
+        chosen_width = chosen_budget / max(1, int(active.sum()))
+        self._sc_counts[round(chosen_width)] += 1
+        log_every = sc["log_every"]
+        if self._sc_steps == 1 or (log_every > 0 and self._sc_steps % log_every == 0):
+            cand_desc = {
+                b: {
+                    "tpm": round(evaluated[b][3], 5),
+                    "width": round(b / max(1, int(active.sum())), 2),
+                }
+                for b in sorted(evaluated)
+            }
+            logger.info(
+                "StairCut step=%d reqs=%d tokens=%d ctx=%.0f verify_scale=%.3f "
+                "draft_scale=%.3f chosen_budget=%d width=%.2f full_budget=%d "
+                "chosen_tpm=%.5f full_tpm=%.5f fallback=%s candidates=%s counts=%s",
+                self._sc_steps,
+                num_reqs,
+                num_non_draft_tokens_total,
+                ctx_mean,
+                verify_scale,
+                draft_scale,
+                chosen_budget,
+                chosen_width,
+                max_draft_budget,
+                chosen[3],
+                full[3],
+                fallback,
+                cand_desc,
+                dict(sorted(self._sc_counts.items())),
+            )
+        return chosen_budget, draft_stop_threshold
 
     def record_confidences(
         self, confidence_probs: torch.Tensor, input_batch: "InputBatch"
@@ -558,45 +792,59 @@ class AdaptiveVerificationManager:
             int(scheduled_drafts.sum()),
             max(0, self._max_total_logits - num_reqs * self.num_bonus_tokens),
         )
-        # Keep full draft verification at C1/C2 where GB10 is memory-bandwidth
-        # bound and M=1..32 costs ~identical latency; engage adaptive trimming
-        # at C4+ where compute scales and trimming yields 2.1-2.9x throughput.
-        if num_reqs <= 2 and num_non_draft_tokens_total + max_draft_budget <= 32:
-            draft_budget = max_draft_budget
-            self._draft_stop_threshold = 0.0
-            self._batch_budget = (
+        c1_full_k = (
+            num_reqs <= 2
+            and num_non_draft_tokens_total + max_draft_budget <= 32
+        )
+        if self._sc is not None and not (self._sc["keep_c1_full"] and c1_full_k):
+            draft_budget, draft_stop_threshold = self._staircut_choose(
+                scheduled_tokens,
                 scheduled_drafts,
                 num_non_draft_tokens,
-                draft_budget,
+                slots,
+                stale_confidences,
+                max_draft_budget,
             )
-            return num_non_draft_tokens_total + draft_budget
-        scores = scores[:max_draft_budget]
-        draft_cost_ms, verify_cost_ms = self.cost_tables
-        num_sampling_requests = np.count_nonzero(
-            self.req_states.num_computed_tokens_np[slots] + num_non_draft_tokens
-            >= self.req_states.prefill_len.np[slots]
-        )
-        num_tokens_to_estimated_accepted_tokens = np.concatenate(
-            ([num_sampling_requests], num_sampling_requests + np.cumsum(scores))
-        )
-        costs = (
-            draft_cost_ms[num_reqs]
-            + verify_cost_ms[
-                num_non_draft_tokens_total : num_non_draft_tokens_total
-                + max_draft_budget
-                + 1
-            ]
-        )
-        tokens_per_ms = num_tokens_to_estimated_accepted_tokens / costs
-        draft_budget = int(np.argmax(tokens_per_ms))
-        # For draft early exit: drafting one more position costs draft_cost_ms / k
-        # (drafting time taken as linear in positions); it pays off if it adds at
-        # least that much time's worth of tokens at this step's expected rate.
-        draft_stop_threshold = float(
-            draft_cost_ms[num_reqs]
-            / self.num_speculative_steps
-            * tokens_per_ms[draft_budget]
-        )
+        else:
+            # Keep full draft verification at C1/C2 where GB10 is memory-bandwidth
+            # bound and M=1..32 costs ~identical latency; engage adaptive trimming
+            # at C4+ where compute scales and trimming yields 2.1-2.9x throughput.
+            if num_reqs <= 2 and num_non_draft_tokens_total + max_draft_budget <= 32:
+                draft_budget = max_draft_budget
+                self._draft_stop_threshold = 0.0
+                self._batch_budget = (
+                    scheduled_drafts,
+                    num_non_draft_tokens,
+                    draft_budget,
+                )
+                return num_non_draft_tokens_total + draft_budget
+            scores = scores[:max_draft_budget]
+            draft_cost_ms, verify_cost_ms = self.cost_tables
+            num_sampling_requests = np.count_nonzero(
+                self.req_states.num_computed_tokens_np[slots] + num_non_draft_tokens
+                >= self.req_states.prefill_len.np[slots]
+            )
+            num_tokens_to_estimated_accepted_tokens = np.concatenate(
+                ([num_sampling_requests], num_sampling_requests + np.cumsum(scores))
+            )
+            costs = (
+                draft_cost_ms[num_reqs]
+                + verify_cost_ms[
+                    num_non_draft_tokens_total : num_non_draft_tokens_total
+                    + max_draft_budget
+                    + 1
+                ]
+            )
+            tokens_per_ms = num_tokens_to_estimated_accepted_tokens / costs
+            draft_budget = int(np.argmax(tokens_per_ms))
+            # For draft early exit: drafting one more position costs draft_cost_ms / k
+            # (drafting time taken as linear in positions); it pays off if it adds at
+            # least that much time's worth of tokens at this step's expected rate.
+            draft_stop_threshold = float(
+                draft_cost_ms[num_reqs]
+                / self.num_speculative_steps
+                * tokens_per_ms[draft_budget]
+            )
         # Rank-local confidences must not select different TP execution sizes
         # (nor, with draft early exit, different draft lengths).
         draft_budget, self._draft_stop_threshold = get_tp_group().broadcast_object(
