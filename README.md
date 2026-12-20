@@ -1,6 +1,8 @@
 # Muse Glimmer 1.5 30B NVFP4 on one DGX Spark: vLLM, DFlash-2, 1M context, 10.2M-token KV pool (17.5M optional)
 
-**Status: tuned recipe (updated 2026-12-20).** Meta's Muse Glimmer 1.5 30B in NVFP4 with its DFlash-2 drafter on a
+**Status: tuned recipe (updated 2026-12-20).** The live production profile on this Spark is **deterministic E3**
+(`flashinfer_cutedsl` + `b12x`, 10/10 exact parity); Opt5a remains the fast nondeterministic reference recipe
+documented below. Meta's Muse Glimmer 1.5 30B in NVFP4 with its DFlash-2 drafter on a
 single NVIDIA DGX Spark (GB10, 121.6 GiB unified memory) in vLLM: full 1,048,576-token context per request,
 **10.23M-token FP8 KV pool (9.76x full 1M requests)** by default (**17.52M tokens / 16.71x** via optional split-KV
 INT4 toggle), up to **64 concurrent requests** with zero errors, **1,128 tok/s total code at C32 (+40%)**,
@@ -42,16 +44,22 @@ ordered-Humming Stream-K screen candidate (see the table below).
 
 ### Deterministic stack on this Spark (2026-12-20)
 
-Measured on the same single DGX Spark; the deterministic E3 profile is the production fallback while the
-ordered-Humming screen candidate is not promoted pending a parity-policy decision.
+Measured on the same single DGX Spark; **deterministic E3 is the live production profile**. The
+ordered-Humming screen candidate is **not promoted**: its full capacity confirmation missed one subgate in
+each of two runs, despite passing recaptured reference parity/determinism and prefill/needles/long checks.
 
 | Profile | C1 tok/s / ms/step | C32 code / prose | C64 code / prose | Cold 32K / 100K | Parity / repeatability | Status |
 |---|---:|---:|---:|---:|---|---|
 | Opt5a (`Humming` W4A16+W4A4) | 92.7 / 73.82 | 1,137.7 / 567.7 | 1,276.1 / 790.0 | 16.15 s / 71.57 s | 3/10 repeats | Fast reference; nondeterministic |
-| E3 deterministic (`flashinfer_cutedsl` + `b12x`) | 106.4 / 80.02 | 1,023.6 / 475.7 | 1,092.2 / 626.2 | 23.02 s / 92.14 s | 10/10 exact; 30/30 repeats; 0.0 logprob Δ | Production fallback |
+| E3 deterministic (`flashinfer_cutedsl` + `b12x`) | **104.5 / 80.08** (restored) | 1,023.6 / 475.7 | 1,092.2 / 626.2 | 23.02 s / 92.14 s | 10/10 exact; 30/30 repeats; 0.0 logprob Δ | **Production** (deterministic) |
 | Humming ordered Stream-K (screen / confirm) | 109.2 / 77.55 (screen); confirm 84.6 / 79.74 | screen 1,204.9/572.7; full confirm 1,130.1/566.4 (run1), 1,117.9/574.6 (run2) | screen 1,281.7/789.6; full confirm 1,290.2/764.4, 1,276.5/767.8 | confirm 16.40 s / 71.56 s; needles 5/5, long 4/4 | recaptured ref 10/10; probe 100/100 exact, 0.0 Δ; vs E3 2/10 | **Not promoted**: full capacity missed one subgate in each run (C4 code run1; C32 code run2) |
 
 ![Deterministic stack: C1, concurrent throughput, and prefill](charts/deterministic.png)
+
+**Probe A (nsys, ordered-Humming epilogue):** C32/M512 `qkv` 314.9 µs, `output_gate` 285.3 µs;
+`extra_us` 4.72 µs, `T_serial_est` **2.36 µs**, predicted tail **1.35 ms/step** (0.75% of the 180.5 ms GPU
+step) — small/intermediate, below the material threshold; no promotion. The C24/M384 pair gave a negative
+delta (−18.5 µs) due to wave quantization. Source: `control-plane/results/probe-a-humming-ordered-epilogue.json`.
 
 For the other platform, see [Muse-Glimmer-1.5-30B-2x-RTX3090](https://github.com/tonyd2wild/Muse-Glimmer-1.5-30B-2x-RTX3090)
 (llama.cpp, INT4 GGUF, with a full measured prompting guide).
@@ -106,10 +114,16 @@ size and LFS sha256 against `tools/expect_*.txt`.
 ## 4. Run (and verified presets)
 
 ```bash
-# Default (Opt5a: balanced C1 speed + 10.23M KV + C64 concurrency)
+# Default (Opt5a: balanced C1 speed + 10.23M KV + C64 concurrency; fast nondeterministic reference)
 MODELS=$HOME/models/muse-glimmer-1.5 ./scripts/start.sh
 ./scripts/smoke.sh
 ./scripts/stop.sh
+
+# Production deterministic E3 (live profile; 10/10 exact parity)
+MODELS=$HOME/models/muse-glimmer-1.5 MEM_FRAC=0.84 CACHE_TAG=det-cutedsl-b12x \
+  KERNEL_CONFIG='{"linear_backend_per_quant":{"nvfp4_w4a16":"flashinfer_cutedsl","nvfp4_w4a4":"b12x"}}' \
+  VLLM_FLASHINFER_AUTOTUNE_SKIP_OPS=bf16_fp4_cute_dsl_gemm \
+  ATTN_BACKEND=TRITON_ATTN ADAPTIVE_VERIFY=1 SPEC_K=15 KV=fp8 ./scripts/start-glimmer-spark.sh
 
 # Optional max-KV toggle (Opt5b: 17.52M tokens = 16.71x @ 1M, 4/4 needles, slower prefill/tool TTFT)
 KV=int4_per_token_head DRAFT_KV=fp8 ATTN_BACKEND=TRITON_ATTN CACHE_TAG=int4 ./scripts/start.sh

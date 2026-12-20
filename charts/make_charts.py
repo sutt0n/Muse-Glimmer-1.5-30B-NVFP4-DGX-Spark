@@ -320,8 +320,14 @@ def chart_deterministic():
     a3.grid(axis="x", visible=False)
     a3.legend(loc="upper left", fontsize=7)
     head(fig, "Deterministic stack on one DGX Spark", SUB + "; measured on this Spark 2026-12-19/20")
+    probe_note = ""
+    pa = d.get("probe_a")
+    if pa:
+        probe_note = (f" Probe A nsys: T_serial {pa['t_serial_est_us']:.2f} µs, "
+                      f"tail {pa['predicted_target_tail_ms']:.2f} ms/step ({pa['tail_fraction_pct']:.2f}%), below material.")
     fig.text(0.01, -0.08, "*Humming ordered: deterministic (10/10 ref, probe 100/100, 0.0 Δ), prefill/needles/long pass, "
-             "but full capacity gate missed one subgate in each of two runs; parity vs E3 2/10; not promoted.",
+             "but full capacity gate missed one subgate in each of two runs; parity vs E3 2/10; not promoted."
+             + probe_note,
              fontsize=10.0, color=INK2)
     fig.tight_layout()
     fig.savefig(os.path.join(HERE, "deterministic.png"))

@@ -1,5 +1,5 @@
 {
-  "description": "Measured DGX Spark comparisons for Muse Glimmer 1.5 30B NVFP4 + DFlash-2. Opt5a is the fast nondeterministic Humming recipe; E3 is the deterministic flashinfer_cutedsl+b12x production baseline; humming_ordered_screen is the deterministic ordered-Stream-K Humming screen candidate (not promoted; parity vs E3 2/10 with 6 non-tie divergences).",
+  "description": "Measured DGX Spark comparisons for Muse Glimmer 1.5 30B NVFP4 + DFlash-2. Opt5a is the fast nondeterministic Humming recipe; E3 is the deterministic flashinfer_cutedsl+b12x production profile; humming_ordered_screen is the deterministic ordered-Stream-K Humming screen candidate (not promoted; parity vs E3 2/10 with 6 non-tie divergences and a small nsys epilogue tail).",
   "profiles": {
     "opt5a": {
       "label": "Opt5a (Humming, non-det)",
@@ -15,8 +15,8 @@
     },
     "e3": {
       "label": "Deterministic E3",
-      "c1_tps": 106.39,
-      "c1_ms": 80.015,
+      "c1_tps": 104.545,
+      "c1_ms": 80.075,
       "c32_code": 1023.6,
       "c32_prose": 475.7,
       "c64_code": 1092.2,
@@ -38,10 +38,21 @@
       "parity": "10/10 ref; 100/100 det; 2/10 vs E3; full capacity gate missed by one subgate in each of two runs"
     }
   },
+  "probe_a": {
+    "capture": "nsys C32/M512",
+    "qkv_median_us": 314.928,
+    "outgate_median_us": 285.328,
+    "extra_us": 4.7191,
+    "t_serial_est_us": 2.3595,
+    "predicted_target_tail_ms": 1.3497,
+    "step_gpu_ms": 180.4768,
+    "tail_fraction_pct": 0.7478,
+    "verdict": "small/intermediate; below material; no promotion"
+  },
   "sources": {
     "opt5a": "control-plane/results/capacity-sweep.json, control-plane/results/prefill-needles.json",
-    "e3": "control-plane/results/baseline-e3-capacity.json, control-plane/results/baseline-e3-prefill.json",
+    "e3": "control-plane/results/confirm-restored-e3-c1.json, control-plane/results/confirm-restored-e3-parity.json, control-plane/results/baseline-e3-capacity.json, control-plane/results/baseline-e3-prefill.json",
     "humming_ordered_screen": "control-plane/results/humming-ordered-c1.json, control-plane/results/humming-ordered-capacity-screen.json, control-plane/results/confirm-screen-prefill-needles.json, control-plane/results/confirm-screen-capacity-full.json, control-plane/results/confirm-screen-capacity-full-run2.json, control-plane/results/greedy_ref_humming_ordered.json",
-    "note": "* Humming ordered is a deterministic text-only candidate; C1/concurrency shown from its screen run; prefill from confirmation screen run (16.40s/71.56s, needles 5/5, long 4/4); recaptured reference passed 10/10 + probe 100/100 exact. Full capacity confirmation failed one subgate in each of two runs (run1 C4 code 302.7<334.9; run2 C32 code 1117.9<1128.1), so it is NOT promoted; production E3 remains the live fallback."
+    "note": "* Humming ordered is a deterministic text-only candidate; C1/concurrency shown from its screen run; prefill from confirmation screen run (16.40s/71.56s, needles 5/5, long 4/4); recaptured reference passed 10/10 + probe 100/100 exact. Full capacity confirmation failed one subgate in each of two runs (run1 C4 code 302.7<334.9; run2 C32 code 1117.9<1128.1), so it is NOT promoted; deterministic E3 remains the live production profile."
   }
 }
