@@ -338,6 +338,45 @@ NVFP4, 67.97 GiB / 10,166,937-token FP8 KV pool).
 - **StairCut-style adaptive width (2026-12-20):** `overlay/vllm/adaptive_verification.py` now has an env-gated (`MUSE_STAIRCUT=1`, default OFF) StairCut-style selector: quantized staircase widths (`MUSE_STAIRCUT_WIDTHS`, default 1,3,7,11,15), measured profiled verify-cost staircase from `cost_tables`, context-length-scaled draft/verify costs (`MUSE_STAIRCUT_CTX_REF/CTX_SCALE/DRAFT_CTX_SCALE/CTX_BELOW`), recent calibrated-acceptance EWMA blend (`MUSE_STAIRCUT_ACCEPT_EWMA/BLEND`), min-gain fallback to full E3 width (`MUSE_STAIRCUT_MIN_GAIN`), and startup/step audit logs (`staircut-decisions.log`). Default-off path is unchanged E3. Findings: width trimming at C1 breaks exact parity/repeatability (8/10 exact, 6/10 repeats) due to verify graph-shape numerical drift, so `MUSE_STAIRCUT_KEEP_C1_FULL=1` is default and preserves E3 C1 10/10 parity; at C32/C64 the quantized selector was neutral-to-worse (A2: 1020.5/498.6, 1105.8/625.4; B with capture-aligned widths 1,2,3,5,7,11,15 + signed context scaling: 926.7/490.7, 1097.3/629.4 vs E3 screen 1020.4/501.2, 1099.3/639.8). Both variants rejected on screen; no full/production StairCut gates run. E3 production profile restored healthy (C1 104.83/79.895/8.227; parity 10/10 exact, repeats 10/10; boot 488 s ready; health 200).
 - **Phase 2 Capture1024 (2026-12-20)** rejected: extending `COMPILATION_CONFIG` `cudagraph_capture_sizes` to `[1,2,4,8,16,32,48,64,96,128,192,256,384,512,640,768,1024]` on E3 with a fresh `CACHE_TAG=det-cutedsl-b12x-cap1024` screen boot (MEM_FRAC=0.74, `--skip-mm-profiling`) unlocked the C64 draft FULL graph — graphs **PIECEWISE 17/17** (was 14/14), target **FULL 32/32** (was 28/28), **dflash2 FULL 13/13 incl req64** (was 10/10) — with boot 297 s ready (init 259.66 s, fresh compile 30.86 s, graph capture 88 s vs 79 s), KV 9,640,157 tokens / 64.44 GiB / 9.19x (−1.5% vs screen baseline 9,784,493). Fresh compile was numerically exact: det **6/6, 30/30**, 0.0 logprob deltas; pinned-date parity **10/10 exact**, repeats 10/10 vs E3 ref; C1 104.96 / 80.06 ms / 8.227 == E3. However two capacity-screen runs showed **no C64 improvement**: C64 code 1037.5 / 1132.2 (mean 1084.9 vs screen baseline 1099.3, full E3 1092.2), C64 prose 605.7 / 592.7 (mean 599.2 vs 639.8, full E3 626.2, **−6.3%**), C32 code mean 976.5 (−4.3%), C32 prose 498.7 (−0.5%), 0 errors/preemptions; mem peak 102.38 / min avail 19.25 GiB. REJECTED at cheap screen; full capacity/prefill/needles/5-repeat/production-vision gates not run. Production E3 restored healthy: boot 493 s ready (init 466.95 s, warm AOT 0.33 s), default 14 capture sizes, MEM_FRAC=0.84 normal vision boot (no `--skip-mm-profiling`), graphs PIECEWISE 14/14 / FULL 28/28 / dflash2 10/10, KV 10,344,747 tokens / 69.16 GiB / 9.87x, restored C1 104.85 / 79.775 ms / 8.227, parity 10/10 repeats 10/10, det 30/30 0.0 deltas, mem peak 105.23 / min avail 16.4 GiB.
 
+**STATUS — deterministic-E3 plateau / hard blocker (2026-12-20):**
+- **Production server state:** E3 deterministic base restored healthy on `127.0.0.1:8806`
+  (`MEM_FRAC=0.84`, normal vision boot; W4A16 `flashinfer_cutedsl` + W4A4 `b12x`,
+  `VLLM_FLASHINFER_AUTOTUNE_SKIP_OPS=bf16_fp4_cute_dsl_gemm`, `ATTN_BACKEND=TRITON_ATTN`,
+  `ADAPTIVE_VERIFY=1`, `SPEC_K=15`, `KV=fp8`, `CACHE_TAG=det-cutedsl-b12x`, no
+  `VLLM_BATCH_INVARIANT`, no `MUSE_*`/DFlash flags, no `PYTORCH_CUDA_ALLOC_CONF`).
+  Reference: `results/greedy_ref_deterministic_cutedsl-b12x.json`; parity 10/10 exact,
+  repeats 10/10; det 6/6, 30/30, 0.0 deltas; C1 ~104.8 tok/s / ~79.8–80.1 ms / accept 8.227;
+  KV ~10.34M tokens/69.0 GiB; peak ~105.2 GiB / min avail ~16.4 GiB.
+- **Why the loop stopped:** Opt5a targets were met only on the nondeterministic Humming
+  Opt5a server. Under the required deterministic greedy base, replacing both Humming
+  backends is mandatory (Humming W4A16 and W4A4 each introduce nondeterminism);
+  batch-invariant mode is deterministic but 105.83 ms/step. Every tested lever either
+  failed parity/KL (non-tie >0.125 margins or repeat mismatch), failed capacity/prefill,
+  or regressed C1/C4: T1 Triton prefill tile (parity 3/10; tileq8 long_realistic 3/4);
+  SPEC_K=7/9/11 (k7 C1 70.8 tok/s/C4 code −32.6%, parity 3/10; k9/k11 capacity fail);
+  block/probabilistic drafting (best prob1 C32 prose 541.2 only, other targets miss;
+  C1/prefill regress); selector_top_k/calibration (no capacity gain; calibration collapses
+  C1 to 58.4 tok/s); StairCut adaptive width (no meaningful gain; A1 parity 8/10/repeats
+  6/10); kernel screen E1/E2/E4/D/cuDNN (deterministic 30/30 but parity 1–3/10 vs E3 with
+  non-tie 0.1875–0.875 margins; cuDNN best capacity C32 code 1125.2/C64 1189.9 but
+  parity 1/10); capture1024 (unlocked C64 draft FULL 13/13 and target FULL 32/32, parity
+  10/10 exact, but C64 mean 1084.9/599.2 vs E3 1099.3/639.8 → rejected).
+- **Hard blocker:** no deterministic non-Humming backend combination found that is both
+  greedy-equivalent to E3 (or within tie/KL policy) and meets Opt5a concurrent/prefill
+  targets; all candidate wins required changing kernel reduction order and failed parity.
+  E3 C1 is only ~1.4–2.0 ms above ≤78 ms and passes the harness OR gate (`>=80 tok/s`), but
+  C32/C64 and 32K/100K prefill remain below the old Opt5a absolute targets. Do not promote
+  any branch experiment without a new deterministic-parity policy or a deterministic kernel
+  matching E3 numerics.
+- **Next-action recommendations:** (1) if quality policy permits a recaptured deterministic
+  reference per kernel backend with KL/margin validation, revisit E1/cuDNN capacity + T1
+  prefill under pinned date and full production-vision gates; (2) investigate a kernel-level
+  deterministic Humming/stream-K fix or upstream batch-invariant support for Humming W4A4
+  to recover Opt5a throughput without changing numerics; (3) for long-term architectural
+  gains, consider a true deterministic tree-verification implementation (not just width
+  trimming) and test with recaptured reference; (4) keep text-only `scripts/start-screen.sh`
+  for screening and always confirm on production vision boot before promotion.
+
 **STATUS — baseline qualification (2026-12-19):**
 - **Passing:** C1 deterministic gate, C4/C32/C64 capacity targets under upstream protocol,
   long realistic prompts, cold/cached prefill, needles 5/5, memory headroom (~17.5 GiB

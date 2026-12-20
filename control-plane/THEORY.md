@@ -17,10 +17,23 @@ Sources of numbers, in order of authority:
    231-246 GB/s, and dense `mma.sync` peaks at ~2.5 GHz (BF16 128.4, FP8 255.0, NVFP4 509.5
    TFLOPS); model shape from Meta `config.json` on Hugging Face.
 
-> **Status:** no benchmark has been run on this Spark in this task. The server was not
-> started and Qwen4 on `:8014` was not touched. Recipe numbers below are from the existing
-> repository results; the new control-plane ledger stays empty until the operator swaps
-> Qwen4 and runs the commands in `PLAN.md`.
+> **Status (2026-12-20):** baseline and optimization loop have been run on this Spark.
+> Opt5a reference numbers below pass the original gates but are **greedy-nondeterministic**
+> (3/10 repeat matches). The canonical deterministic E3 base is
+> `KERNEL_CONFIG={"linear_backend_per_quant":{"nvfp4_w4a16":"flashinfer_cutedsl","nvfp4_w4a4":"b12x"}}`,
+> `VLLM_FLASHINFER_AUTOTUNE_SKIP_OPS=bf16_fp4_cute_dsl_gemm`, `ATTN_BACKEND=TRITON_ATTN`,
+> `ADAPTIVE_VERIFY=1`, `SPEC_K=15`, `KV=fp8`, `USE_OVERLAYS=1`, no `VLLM_BATCH_INVARIANT`.
+> Measured E3: C1 104.7–106.4 tok/s / 79.4–81.2 ms/step / accept 8.23–8.56; C4 364.4/105.3,
+> C32 1023.6/475.7, C64 1092.2/626.2 tok/s (full gates, screen C32 1020.4/501.2, C64
+> 1099.3/639.8); cold prefill 4K 2.043 s, 8K 5.265 s, 32K 23.019 s, 64K 52.899 s, 100K
+> 92.140 s; cached 64K .235 s / 100K .402 s; needles 5/5, long 4/4; peak ~105.35 GiB used /
+> 16.28 GiB available; KV ~69 GiB / 10.33M tokens. Text-only screen helper
+> (`--skip-mm-profiling`, `MEM_FRAC=0.74`) boots in ~227 s vs normal ~488 s (~261 s saved)
+> and is output-identical to E3 on control; production vision must use the normal boot.
+> The deterministic E3 base misses the Opt5a concurrency/prefill targets and C1 <=78 ms by
+> ~1.4–2 ms; all tested levers and kernel alternates failed parity or performance gates
+> (see PLAN.md plateau and ledger.jsonl). Recipe Opt5a numbers below are the lossy,
+> nondeterministic reference, not the current production deterministic profile.
 
 ---
 
@@ -310,8 +323,9 @@ All values are from the existing recipe JSON/logs (`results/suite_opt5a_r*.json`
 
 ## 8. Assumptions and unverified items
 
-- **No new GPU runs:** Qwen4 on `:8014` was left untouched; the Muse server was not started.
-  All recipe numbers are upstream; no results in `control-plane/ledger.jsonl` yet.
+- **GPU runs performed:** the Muse server was started/stopped and benchmarked on this Spark;
+  `control-plane/ledger.jsonl` contains baseline, deterministic-ablation, and lever results.
+  Qwen4 on `:8014` was never touched.
 - **Compute peak unmeasured on this host:** prefill ceilings use GB10 data-sheet/independent
   `mma.sync` peaks (~2.5 GHz) and MFU 0.50, plus a mixed-precision assumption. Measure real
   GEMM/copy peaks once the GPU is idle (skill §0) and update `THEORY.md`.
