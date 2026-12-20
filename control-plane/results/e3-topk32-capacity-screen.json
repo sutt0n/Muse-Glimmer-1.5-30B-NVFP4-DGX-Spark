@@ -1,0 +1,191 @@
+{
+ "name": "capacity-screen-c32-c64-code-prose",
+ "time": "2026-12-19T20:52:50",
+ "config": "/home/jojo/glimmer-ultimate-spark/control-plane/configs/capacity-screen.json",
+ "base_url": "http://127.0.0.1:8806",
+ "model": "muse-glimmer-1.5-30b",
+ "reasoning_effort": "low",
+ "ok": false,
+ "flags": [],
+ "gates": {
+  "capacity_clean": true,
+  "capacity_targets": false,
+  "capacity.c32_code": false,
+  "capacity.c32_prose": false,
+  "capacity.c64_code": false,
+  "capacity.c64_prose": false
+ },
+ "elapsed_s": 194.1,
+ "mem_peak_gib": 105.2,
+ "mem_available_min_gib": 16.43,
+ "mem_cap_gib": 110.0,
+ "sections": {
+  "capacity": {
+   "ok": false,
+   "rows": [
+    {
+     "workload": "code",
+     "conc": 32,
+     "requests": 39,
+     "ok": 39,
+     "errors": [],
+     "error_count": 0,
+     "span_s": 25.15,
+     "gen_tokens": 19827,
+     "aggregate_tps": 969.9,
+     "aggregate_span_tps": 788.3,
+     "per_stream_tps_median": 41.02,
+     "per_stream_tps_min": 25.94,
+     "per_stream_samples": 39,
+     "ttft_median_s": 4.32,
+     "ttft_p90_s": 4.33,
+     "completion_tokens_median": 512,
+     "draft_accept_pct": 47.07,
+     "preemptions": 0.0,
+     "other_traffic_gen_tokens": 0,
+     "tool_calls_seen": 0,
+     "looping": false
+    },
+    {
+     "workload": "prose",
+     "conc": 32,
+     "requests": 32,
+     "ok": 32,
+     "errors": [],
+     "error_count": 0,
+     "span_s": 37.51,
+     "gen_tokens": 16384,
+     "aggregate_tps": 492.2,
+     "aggregate_span_tps": 436.8,
+     "per_stream_tps_median": 15.79,
+     "per_stream_tps_min": 14.79,
+     "per_stream_samples": 32,
+     "ttft_median_s": 2.96,
+     "ttft_p90_s": 2.97,
+     "completion_tokens_median": 512.0,
+     "draft_accept_pct": 11.21,
+     "preemptions": 0.0,
+     "other_traffic_gen_tokens": 0,
+     "tool_calls_seen": 0,
+     "looping": false
+    },
+    {
+     "workload": "code",
+     "conc": 64,
+     "requests": 83,
+     "ok": 83,
+     "errors": [],
+     "error_count": 0,
+     "span_s": 48.34,
+     "gen_tokens": 46608,
+     "aggregate_tps": 1084.1,
+     "aggregate_span_tps": 964.2,
+     "per_stream_tps_median": 23.94,
+     "per_stream_tps_min": 17.09,
+     "per_stream_samples": 83,
+     "ttft_median_s": 7.63,
+     "ttft_p90_s": 7.64,
+     "completion_tokens_median": 563,
+     "draft_accept_pct": 42.82,
+     "preemptions": 0.0,
+     "other_traffic_gen_tokens": 0,
+     "tool_calls_seen": 0,
+     "looping": false
+    },
+    {
+     "workload": "prose",
+     "conc": 64,
+     "requests": 64,
+     "ok": 64,
+     "errors": [],
+     "error_count": 0,
+     "span_s": 83.03,
+     "gen_tokens": 51242,
+     "aggregate_tps": 639.9,
+     "aggregate_span_tps": 617.2,
+     "per_stream_tps_median": 10.195,
+     "per_stream_tps_min": 9.16,
+     "per_stream_samples": 64,
+     "ttft_median_s": 7.07,
+     "ttft_p90_s": 7.24,
+     "completion_tokens_median": 661.5,
+     "draft_accept_pct": 12.98,
+     "preemptions": 0.0,
+     "other_traffic_gen_tokens": 0,
+     "tool_calls_seen": 0,
+     "looping": false
+    }
+   ],
+   "gates": {
+    "capacity_clean": true,
+    "capacity_targets": false,
+    "c32_code": false,
+    "c32_prose": false,
+    "c64_code": false,
+    "c64_prose": false
+   },
+   "flags": [],
+   "targets": {
+    "c32_code": {
+     "min_tps": 1128.1,
+     "actual_tps": 969.9,
+     "pass": false
+    },
+    "c32_prose": {
+     "min_tps": 515.3,
+     "actual_tps": 492.2,
+     "pass": false
+    },
+    "c64_code": {
+     "min_tps": 1273.4,
+     "actual_tps": 1084.1,
+     "pass": false
+    },
+    "c64_prose": {
+     "min_tps": 762.9,
+     "actual_tps": 639.9,
+     "pass": false
+    }
+   },
+   "summary": {
+    "levels": [
+     {
+      "concurrency": 32,
+      "seconds": 15,
+      "min_requests": 1
+     },
+     {
+      "concurrency": 64,
+      "seconds": 30,
+      "max_tokens": 2048,
+      "min_requests": 1
+     }
+    ],
+    "workloads": [
+     "code",
+     "prose"
+    ],
+    "targets_met": false,
+    "clean": true
+   }
+  }
+ },
+ "flat": {
+  "c32_code_aggregate": 969.9,
+  "c32_code_per_stream": 41.02,
+  "c32_code_ttft_s": 4.32,
+  "c32_code_errors": 0,
+  "c32_prose_aggregate": 492.2,
+  "c32_prose_per_stream": 15.79,
+  "c32_prose_ttft_s": 2.96,
+  "c32_prose_errors": 0,
+  "c64_code_aggregate": 1084.1,
+  "c64_code_per_stream": 23.94,
+  "c64_code_ttft_s": 7.63,
+  "c64_code_errors": 0,
+  "c64_prose_aggregate": 639.9,
+  "c64_prose_per_stream": 10.195,
+  "c64_prose_ttft_s": 7.07,
+  "c64_prose_errors": 0
+ }
+}
