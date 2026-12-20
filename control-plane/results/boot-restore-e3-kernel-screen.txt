@@ -1,0 +1,3 @@
+started muse-glimmer (vllm) cache=vllm-k15-det-cutedsl-b12x, log: /home/jojo/glimmer-ultimate-spark/logs/vllm_20261220_022613.log
+ready on 127.0.0.1:8806
+ready_s=473 rc=0

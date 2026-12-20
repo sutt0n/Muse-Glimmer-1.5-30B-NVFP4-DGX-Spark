@@ -1,0 +1,15 @@
+{
+ "prompts": 10,
+ "matches": 3,
+ "mismatches": 7,
+ "errors": 0,
+ "margins_measured": 7,
+ "tie_side_evidence": 2
+}
+{"id": "gold_code_merge_intervals", "j": 83, "cur_tok": 25167, "ref_tok": 9586, "top1": 25167, "top2": 9586, "margin": 0.125, "replay_exact": true, "tie_side": true}
+{"id": "gold_prose_ram_vram", "j": 52, "cur_tok": 33157, "ref_tok": 31058, "top1": 33157, "top2": 1079, "margin": 0.4375, "replay_exact": true, "tie_side": false}
+{"id": "gold_tool_calc", "j": 20, "cur_tok": 6328, "ref_tok": 2925, "top1": 6328, "top2": 2925, "margin": 0.1875, "replay_exact": true, "tie_side": false}
+{"id": "gold_multi_turn_retry", "j": 86, "cur_tok": 143090, "ref_tok": 5787, "top1": 143090, "top2": 5787, "margin": 0.25, "replay_exact": true, "tie_side": false}
+{"id": "gold_long_4k", "j": 7, "cur_tok": 4737, "ref_tok": 25516, "top1": 4737, "top2": 2233, "margin": 0.0625, "replay_exact": true, "tie_side": false}
+{"id": "long_tool_logs", "j": 24, "cur_tok": 2290, "ref_tok": 2766, "top1": 2290, "top2": 2766, "margin": 0.5, "replay_exact": true, "tie_side": false}
+{"id": "long_multi_turn_notes", "j": 3, "cur_tok": 2991, "ref_tok": 10691, "top1": 2991, "top2": 10691, "margin": 0.125, "replay_exact": true, "tie_side": true}

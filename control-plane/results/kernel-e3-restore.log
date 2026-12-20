@@ -1,0 +1,156 @@
+== RESTORE C1
+02:34:10 config=baseline-c1-deterministic base_url=http://127.0.0.1:8806 model=muse-glimmer-1.5-30b sections=c1
+02:34:10 server healthy: muse-glimmer-1.5-30b at http://127.0.0.1:8806
+02:34:10 === section c1 ===
+02:34:14 C1 code_lru_cache: PASS 111.16 tok/s 82.2 ms/step accept_len=9.157 ttft=0.233s
+02:34:20 C1 code_debug_retry: PASS 65.92 tok/s 83.79 ms/step accept_len=5.54 ttft=0.293s
+02:34:35 C1 prose_tcp_350w: PASS 35.84 tok/s 84.8 ms/step accept_len=3.044 ttft=0.279s
+02:34:42 C1 prose_compare_databases: PASS 40.67 tok/s 84.53 ms/step accept_len=3.45 ttft=0.278s
+02:34:44 C1 tool_weather_atlanta: PASS 125.13 tok/s 68.73 ms/step accept_len=8.7 ttft=0.431s
+02:34:45 C1 tool_calc_expression: PASS 108.31 tok/s 78.06 ms/step accept_len=8.545 ttft=0.428s
+02:34:46 C1 multi_turn_code_review: PASS 138.53 tok/s 77.43 ms/step accept_len=10.727 ttft=0.325s
+02:34:47 C1 multi_turn_spec_change: PASS 101.21 tok/s 77.25 ms/step accept_len=7.909 ttft=0.294s
+{
+ "name": "baseline-c1-deterministic",
+ "time": "2026-12-20T02:34:47",
+ "ok": true,
+ "flags": [],
+ "elapsed_s": 37.6,
+ "mem_peak_gib": 104.96,
+ "mem_available_min_gib": 16.67,
+ "result_path": "/home/jojo/glimmer-ultimate-spark/control-plane/results/kernel-restored-e3-c1.json",
+ "c1_decode": 104.76,
+ "c1_ms_step": 80.13,
+ "c1_accept_len": 8.227,
+ "c1_ttft_median_s": 0.293
+}
+02:34:47 wrote /home/jojo/glimmer-ultimate-spark/control-plane/results/kernel-restored-e3-c1.json and appended /home/jojo/glimmer-ultimate-spark/control-plane/ledger.jsonl
+c1_rc=0
+== RESTORE PARITY
+02:34:47 config=parity-determinism base_url=http://127.0.0.1:8806 model=muse-glimmer-1.5-30b sections=parity
+02:34:47 server healthy: muse-glimmer-1.5-30b at http://127.0.0.1:8806
+02:34:47 === section parity ===
+02:35:03 PARITY gold_code_merge_intervals: ran ct=218 rep=5/5 exact=True sha=b2a52258ff6f
+02:35:20 PARITY gold_prose_ram_vram: ran ct=147 rep=5/5 exact=True sha=53aa80d67a4e
+02:35:26 PARITY gold_tool_calc: ran ct=94 rep=5/5 exact=True sha=e3b0c44298fc
+02:35:41 PARITY gold_multi_turn_retry: ran ct=179 rep=5/5 exact=True sha=421e8f860719
+02:36:09 PARITY gold_long_4k: ran ct=40 rep=5/5 exact=True sha=b03fad7e896f
+02:36:43 PARITY gold_long_8k: ran ct=34 rep=5/5 exact=True sha=69929af9dd04
+02:37:11 PARITY long_code_review: ran ct=30 rep=5/5 exact=True sha=e25f201f9014
+02:37:27 PARITY long_prose_report: ran ct=55 rep=5/5 exact=True sha=c685a712e00a
+02:38:01 PARITY long_tool_logs: ran ct=86 rep=5/5 exact=True sha=e3b0c44298fc
+02:38:18 PARITY long_multi_turn_notes: ran ct=46 rep=5/5 exact=True sha=fed72fd6d25b
+02:38:18 PARITY compare: 10/10 exact matches; repeat exact 10/10
+{
+ "name": "parity-determinism",
+ "time": "2026-12-20T02:38:18",
+ "ok": true,
+ "flags": [],
+ "elapsed_s": 210.7,
+ "mem_peak_gib": 105.0,
+ "mem_available_min_gib": 16.63,
+ "result_path": "/home/jojo/glimmer-ultimate-spark/control-plane/results/kernel-restored-e3-parity.json",
+ "parity": "10/10",
+ "parity_repeats_exact": "10/10"
+}
+02:38:18 wrote /home/jojo/glimmer-ultimate-spark/control-plane/results/kernel-restored-e3-parity.json and appended /home/jojo/glimmer-ultimate-spark/control-plane/ledger.jsonl
+parity_rc=0
+== RESTORE DET
+{"id": "gold_code_merge_intervals", "exact_runs": true, "unique_sequences": 1, "token_counts": [202, 202, 202, 202, 202], "first_divergence": null, "logprob_diffs": {"matched_positions": 808, "top1_max_abs_diff": 0.0, "top20_max_abs_diff": 0.0}, "errors": []}
+{"id": "gold_prose_ram_vram", "exact_runs": true, "unique_sequences": 1, "token_counts": [163, 163, 163, 163, 163], "first_divergence": null, "logprob_diffs": {"matched_positions": 652, "top1_max_abs_diff": 0.0, "top20_max_abs_diff": 0.0}, "errors": []}
+{"id": "gold_tool_calc", "exact_runs": true, "unique_sequences": 1, "token_counts": [94, 94, 94, 94, 94], "first_divergence": null, "logprob_diffs": {"matched_positions": 376, "top1_max_abs_diff": 0.0, "top20_max_abs_diff": 0.0}, "errors": []}
+{"id": "gold_multi_turn_retry", "exact_runs": true, "unique_sequences": 1, "token_counts": [160, 160, 160, 160, 160], "first_divergence": null, "logprob_diffs": {"matched_positions": 640, "top1_max_abs_diff": 0.0, "top20_max_abs_diff": 0.0}, "errors": []}
+{"id": "gold_long_4k", "exact_runs": true, "unique_sequences": 1, "token_counts": [40, 40, 40, 40, 40], "first_divergence": null, "logprob_diffs": {"matched_positions": 160, "top1_max_abs_diff": 0.0, "top20_max_abs_diff": 0.0}, "errors": []}
+{"id": "gold_long_8k", "exact_runs": true, "unique_sequences": 1, "token_counts": [40, 40, 40, 40, 40], "first_divergence": null, "logprob_diffs": {"matched_positions": 160, "top1_max_abs_diff": 0.0, "top20_max_abs_diff": 0.0}, "errors": []}
+SUMMARY {"prompts": 6, "deterministic_prompts": 6, "matched_runs": 30, "total_runs": 30, "unique_sequences_total": 6, "all_exact": true}
+det_rc=0
+== REFMARGIN e1
+{
+ "prompts": 10,
+ "matches": 3,
+ "mismatches": 7,
+ "errors": 0,
+ "margins_measured": 7,
+ "tie_side_evidence": 1
+}
+{"id": "gold_code_merge_intervals", "j": 83, "cur_tok": 25167, "ref_tok": 9586, "top1": 9586, "top2": 25167, "margin": 0.125, "replay_exact": true, "tie_side": true}
+{"id": "gold_prose_ram_vram", "j": 52, "cur_tok": 33157, "ref_tok": 31058, "top1": 31058, "top2": 1079, "margin": 0.3125000596046448, "replay_exact": true, "tie_side": false}
+{"id": "gold_tool_calc", "j": 20, "cur_tok": 6328, "ref_tok": 2925, "top1": 2925, "top2": 6328, "margin": 0.8750000596046448, "replay_exact": true, "tie_side": false}
+{"id": "gold_multi_turn_retry", "j": 86, "cur_tok": 143090, "ref_tok": 5787, "top1": 5787, "top2": 143090, "margin": 0.25, "replay_exact": true, "tie_side": false}
+{"id": "gold_long_4k", "j": 7, "cur_tok": 4737, "ref_tok": 25516, "top1": 25516, "top2": 8671, "margin": 0.1875, "replay_exact": true, "tie_side": false}
+{"id": "long_tool_logs", "j": 24, "cur_tok": 2290, "ref_tok": 2766, "top1": 2766, "top2": 2290, "margin": 0.8125, "replay_exact": true, "tie_side": false}
+{"id": "long_multi_turn_notes", "j": 3, "cur_tok": 2991, "ref_tok": 10691, "top1": 10691, "top2": 2991, "margin": 0.375, "replay_exact": true, "tie_side": false}
+margin_e1_rc=0
+== REFMARGIN e2
+{
+ "prompts": 10,
+ "matches": 3,
+ "mismatches": 7,
+ "errors": 0,
+ "margins_measured": 7,
+ "tie_side_evidence": 1
+}
+{"id": "gold_code_merge_intervals", "j": 83, "cur_tok": 25167, "ref_tok": 9586, "top1": 9586, "top2": 25167, "margin": 0.125, "replay_exact": true, "tie_side": true}
+{"id": "gold_prose_ram_vram", "j": 44, "cur_tok": 3815, "ref_tok": 1829, "top1": 1829, "top2": 3815, "margin": 0.1875, "replay_exact": true, "tie_side": false}
+{"id": "gold_tool_calc", "j": 20, "cur_tok": 6328, "ref_tok": 2925, "top1": 2925, "top2": 6328, "margin": 0.8750000596046448, "replay_exact": true, "tie_side": false}
+{"id": "gold_multi_turn_retry", "j": 86, "cur_tok": 143090, "ref_tok": 5787, "top1": 5787, "top2": 143090, "margin": 0.25, "replay_exact": true, "tie_side": false}
+{"id": "gold_long_4k", "j": 7, "cur_tok": 4737, "ref_tok": 25516, "top1": 25516, "top2": 8671, "margin": 0.1875, "replay_exact": true, "tie_side": false}
+{"id": "long_tool_logs", "j": 24, "cur_tok": 2290, "ref_tok": 2766, "top1": 2766, "top2": 2290, "margin": 0.8125, "replay_exact": true, "tie_side": false}
+{"id": "long_multi_turn_notes", "j": 3, "cur_tok": 2991, "ref_tok": 10691, "top1": 10691, "top2": 2991, "margin": 0.375, "replay_exact": true, "tie_side": false}
+margin_e2_rc=0
+== REFMARGIN e4
+{
+ "prompts": 10,
+ "matches": 2,
+ "mismatches": 8,
+ "errors": 0,
+ "margins_measured": 8,
+ "tie_side_evidence": 2
+}
+{"id": "gold_code_merge_intervals", "j": 18, "cur_tok": 116846, "ref_tok": 24, "top1": 24, "top2": 116846, "margin": 0.125, "replay_exact": true, "tie_side": true}
+{"id": "gold_prose_ram_vram", "j": 37, "cur_tok": 16015, "ref_tok": 481, "top1": 481, "top2": 16015, "margin": 0.7500000298023224, "replay_exact": true, "tie_side": false}
+{"id": "gold_tool_calc", "j": 39, "cur_tok": 1723, "ref_tok": 11114, "top1": 11114, "top2": 1723, "margin": 0.6875000596046448, "replay_exact": true, "tie_side": false}
+{"id": "gold_multi_turn_retry", "j": 32, "cur_tok": 180574, "ref_tok": 2991, "top1": 2991, "top2": 180574, "margin": 0.0, "replay_exact": true, "tie_side": true}
+{"id": "gold_long_4k", "j": 7, "cur_tok": 2233, "ref_tok": 25516, "top1": 25516, "top2": 8671, "margin": 0.1875, "replay_exact": true, "tie_side": false}
+{"id": "gold_long_8k", "j": 11, "cur_tok": 1574, "ref_tok": 26, "top1": 26, "top2": 1574, "margin": 0.375, "replay_exact": true, "tie_side": false}
+{"id": "long_prose_report", "j": 9, "cur_tok": 17515, "ref_tok": 589, "top1": 589, "top2": 17515, "margin": 0.5, "replay_exact": true, "tie_side": false}
+{"id": "long_multi_turn_notes", "j": 3, "cur_tok": 2991, "ref_tok": 10691, "top1": 10691, "top2": 2991, "margin": 0.375, "replay_exact": true, "tie_side": false}
+margin_e4_rc=0
+== REFMARGIN d
+{
+ "prompts": 10,
+ "matches": 1,
+ "mismatches": 9,
+ "errors": 0,
+ "margins_measured": 9,
+ "tie_side_evidence": 2
+}
+{"id": "gold_code_merge_intervals", "j": 83, "cur_tok": 25167, "ref_tok": 9586, "top1": 9586, "top2": 25167, "margin": 0.125, "replay_exact": true, "tie_side": true}
+{"id": "gold_prose_ram_vram", "j": 89, "cur_tok": 290, "ref_tok": 806, "top1": 806, "top2": 7909, "margin": 0.8125, "replay_exact": true, "tie_side": false}
+{"id": "gold_multi_turn_retry", "j": 86, "cur_tok": 143090, "ref_tok": 5787, "top1": 5787, "top2": 143090, "margin": 0.25, "replay_exact": true, "tie_side": false}
+{"id": "gold_long_4k", "j": 7, "cur_tok": 4737, "ref_tok": 25516, "top1": 25516, "top2": 8671, "margin": 0.1875, "replay_exact": true, "tie_side": false}
+{"id": "gold_long_8k", "j": 11, "cur_tok": 368, "ref_tok": 26, "top1": 26, "top2": 1574, "margin": 0.375, "replay_exact": true, "tie_side": false}
+{"id": "long_code_review", "j": 8, "cur_tok": 68295, "ref_tok": 919, "top1": 919, "top2": 68295, "margin": 0.0, "replay_exact": true, "tie_side": true}
+{"id": "long_prose_report", "j": 9, "cur_tok": 17515, "ref_tok": 589, "top1": 589, "top2": 17515, "margin": 0.5, "replay_exact": true, "tie_side": false}
+{"id": "long_tool_logs", "j": 7, "cur_tok": 183265, "ref_tok": 56031, "top1": 56031, "top2": 183265, "margin": 0.25, "replay_exact": true, "tie_side": false}
+{"id": "long_multi_turn_notes", "j": 3, "cur_tok": 2991, "ref_tok": 10691, "top1": 10691, "top2": 2991, "margin": 0.375, "replay_exact": true, "tie_side": false}
+margin_d_rc=0
+== REFMARGIN cudnn
+{
+ "prompts": 10,
+ "matches": 1,
+ "mismatches": 9,
+ "errors": 0,
+ "margins_measured": 9,
+ "tie_side_evidence": 2
+}
+{"id": "gold_code_merge_intervals", "j": 48, "cur_tok": 24, "ref_tok": 1574, "top1": 1574, "top2": 24, "margin": 0.25, "replay_exact": true, "tie_side": false}
+{"id": "gold_prose_ram_vram", "j": 44, "cur_tok": 3815, "ref_tok": 1829, "top1": 1829, "top2": 3815, "margin": 0.1875, "replay_exact": true, "tie_side": false}
+{"id": "gold_tool_calc", "j": 39, "cur_tok": 1723, "ref_tok": 11114, "top1": 11114, "top2": 1723, "margin": 0.6875000596046448, "replay_exact": true, "tie_side": false}
+{"id": "gold_multi_turn_retry", "j": 8, "cur_tok": 5018, "ref_tok": 589, "top1": 589, "top2": 5018, "margin": 0.0, "replay_exact": true, "tie_side": true}
+{"id": "gold_long_4k", "j": 7, "cur_tok": 4737, "ref_tok": 25516, "top1": 25516, "top2": 8671, "margin": 0.1875, "replay_exact": true, "tie_side": false}
+{"id": "gold_long_8k", "j": 7, "cur_tok": 2599, "ref_tok": 31149, "top1": 31149, "top2": 2599, "margin": 0.125, "replay_exact": true, "tie_side": true}
+{"id": "long_prose_report", "j": 9, "cur_tok": 17515, "ref_tok": 589, "top1": 589, "top2": 17515, "margin": 0.5, "replay_exact": true, "tie_side": false}
+{"id": "long_tool_logs", "j": 7, "cur_tok": 183265, "ref_tok": 56031, "top1": 56031, "top2": 183265, "margin": 0.25, "replay_exact": true, "tie_side": false}
+{"id": "long_multi_turn_notes", "j": 3, "cur_tok": 2991, "ref_tok": 10691, "top1": 10691, "top2": 2991, "margin": 0.375, "replay_exact": true, "tie_side": false}
+margin_cudnn_rc=0

@@ -1,0 +1,136 @@
+== C1
+02:10:24 config=baseline-c1-deterministic base_url=http://127.0.0.1:8806 model=muse-glimmer-1.5-30b sections=c1
+02:10:25 server healthy: muse-glimmer-1.5-30b at http://127.0.0.1:8806
+02:10:25 === section c1 ===
+02:10:28 C1 code_lru_cache: PASS 111.24 tok/s 81.76 ms/step accept_len=9.095 ttft=0.225s
+02:10:35 C1 code_debug_retry: PASS 51.59 tok/s 82.84 ms/step accept_len=4.274 ttft=0.282s
+02:10:55 C1 prose_tcp_350w: PASS 35.6 tok/s 84.14 ms/step accept_len=3.0 ttft=0.268s
+02:11:04 C1 prose_compare_databases: PASS 36.57 tok/s 83.36 ms/step accept_len=3.059 ttft=0.266s
+02:11:05 C1 tool_weather_atlanta: PASS 129.44 tok/s 75.54 ms/step accept_len=9.778 ttft=0.411s
+02:11:06 C1 tool_calc_expression: PASS 109.41 tok/s 77.28 ms/step accept_len=9.0 ttft=0.411s
+02:11:07 C1 multi_turn_code_review: PASS 140.97 tok/s 76.1 ms/step accept_len=10.727 ttft=0.316s
+02:11:08 C1 multi_turn_spec_change: PASS 100.59 tok/s 77.23 ms/step accept_len=7.769 ttft=0.278s
+{
+ "name": "baseline-c1-deterministic",
+ "time": "2026-12-20T02:11:08",
+ "ok": true,
+ "flags": [],
+ "elapsed_s": 44.0,
+ "mem_peak_gib": 101.34,
+ "mem_available_min_gib": 20.29,
+ "result_path": "/home/jojo/glimmer-ultimate-spark/control-plane/results/kernel-cudnn-c1.json",
+ "c1_decode": 105.0,
+ "c1_ms_step": 79.52,
+ "c1_accept_len": 8.384,
+ "c1_ttft_median_s": 0.28
+}
+02:11:08 wrote /home/jojo/glimmer-ultimate-spark/control-plane/results/kernel-cudnn-c1.json and appended /home/jojo/glimmer-ultimate-spark/control-plane/ledger.jsonl
+c1_rc=0
+== DET
+{"id": "gold_code_merge_intervals", "exact_runs": true, "unique_sequences": 1, "token_counts": [256, 256, 256, 256, 256], "first_divergence": null, "logprob_diffs": {"matched_positions": 1024, "top1_max_abs_diff": 0.0, "top20_max_abs_diff": 0.0}, "errors": []}
+{"id": "gold_prose_ram_vram", "exact_runs": true, "unique_sequences": 1, "token_counts": [148, 148, 148, 148, 148], "first_divergence": null, "logprob_diffs": {"matched_positions": 592, "top1_max_abs_diff": 0.0, "top20_max_abs_diff": 0.0}, "errors": []}
+{"id": "gold_tool_calc", "exact_runs": true, "unique_sequences": 1, "token_counts": [94, 94, 94, 94, 94], "first_divergence": null, "logprob_diffs": {"matched_positions": 376, "top1_max_abs_diff": 0.0, "top20_max_abs_diff": 0.0}, "errors": []}
+{"id": "gold_multi_turn_retry", "exact_runs": true, "unique_sequences": 1, "token_counts": [129, 129, 129, 129, 129], "first_divergence": null, "logprob_diffs": {"matched_positions": 516, "top1_max_abs_diff": 0.0, "top20_max_abs_diff": 0.0}, "errors": []}
+{"id": "gold_long_4k", "exact_runs": true, "unique_sequences": 1, "token_counts": [29, 29, 29, 29, 29], "first_divergence": null, "logprob_diffs": {"matched_positions": 116, "top1_max_abs_diff": 0.0, "top20_max_abs_diff": 0.0}, "errors": []}
+{"id": "gold_long_8k", "exact_runs": true, "unique_sequences": 1, "token_counts": [34, 34, 34, 34, 34], "first_divergence": null, "logprob_diffs": {"matched_positions": 136, "top1_max_abs_diff": 0.0, "top20_max_abs_diff": 0.0}, "errors": []}
+SUMMARY {"prompts": 6, "deterministic_prompts": 6, "matched_runs": 30, "total_runs": 30, "unique_sequences_total": 6, "all_exact": true}
+det_rc=0
+== PARITY
+02:12:50 config=parity-determinism base_url=http://127.0.0.1:8806 model=muse-glimmer-1.5-30b sections=parity
+02:12:50 server healthy: muse-glimmer-1.5-30b at http://127.0.0.1:8806
+02:12:50 === section parity ===
+02:13:06 PARITY gold_code_merge_intervals: ran ct=256 rep=5/5 exact=True sha=3e83e2bf4476
+02:13:24 PARITY gold_prose_ram_vram: ran ct=147 rep=5/5 exact=True sha=709e72d4379b
+02:13:30 PARITY gold_tool_calc: ran ct=97 rep=5/5 exact=True sha=e3b0c44298fc
+02:13:45 PARITY gold_multi_turn_retry: ran ct=177 rep=5/5 exact=True sha=3cbeaba91c14
+02:14:04 PARITY gold_long_4k: ran ct=29 rep=5/5 exact=True sha=b03fad7e896f
+02:14:27 PARITY gold_long_8k: ran ct=33 rep=5/5 exact=True sha=69929af9dd04
+02:14:45 PARITY long_code_review: ran ct=30 rep=5/5 exact=True sha=e25f201f9014
+02:15:00 PARITY long_prose_report: ran ct=59 rep=5/5 exact=True sha=c685a712e00a
+02:15:25 PARITY long_tool_logs: ran ct=88 rep=5/5 exact=True sha=e3b0c44298fc
+02:15:38 PARITY long_multi_turn_notes: ran ct=38 rep=5/5 exact=True sha=fed72fd6d25b
+02:15:38 PARITY compare: 1/10 exact matches; repeat exact 10/10
+{
+ "name": "parity-determinism",
+ "time": "2026-12-20T02:15:38",
+ "ok": false,
+ "flags": [
+  "PARITY_MISMATCH"
+ ],
+ "elapsed_s": 168.1,
+ "mem_peak_gib": 101.38,
+ "mem_available_min_gib": 20.25,
+ "result_path": "/home/jojo/glimmer-ultimate-spark/control-plane/results/kernel-cudnn-parity.json",
+ "parity": "1/10",
+ "parity_repeats_exact": "10/10"
+}
+02:15:38 wrote /home/jojo/glimmer-ultimate-spark/control-plane/results/kernel-cudnn-parity.json and appended /home/jojo/glimmer-ultimate-spark/control-plane/ledger.jsonl
+parity_rc=1
+== MARGIN
+{
+ "prompts": 10,
+ "matches": 1,
+ "mismatches": 9,
+ "errors": 0,
+ "margins_measured": 9,
+ "tie_side_evidence": 4
+}
+{"id": "gold_code_merge_intervals", "j": 48, "cur_tok": 24, "ref_tok": 1574, "top1": 24, "top2": 1574, "margin": 0.5, "replay_exact": true, "tie_side": false}
+{"id": "gold_prose_ram_vram", "j": 44, "cur_tok": 3815, "ref_tok": 1829, "top1": 3815, "top2": 1829, "margin": 0.625, "replay_exact": true, "tie_side": false}
+{"id": "gold_tool_calc", "j": 39, "cur_tok": 1723, "ref_tok": 11114, "top1": 1723, "top2": 11114, "margin": 0.0625, "replay_exact": true, "tie_side": true}
+{"id": "gold_multi_turn_retry", "j": 8, "cur_tok": 5018, "ref_tok": 589, "top1": 5018, "top2": 589, "margin": 0.125, "replay_exact": true, "tie_side": true}
+{"id": "gold_long_4k", "j": 7, "cur_tok": 4737, "ref_tok": 25516, "top1": 4737, "top2": 8671, "margin": 0.25, "replay_exact": true, "tie_side": false}
+{"id": "gold_long_8k", "j": 7, "cur_tok": 2599, "ref_tok": 31149, "top1": 2599, "top2": 31149, "margin": 0.0, "replay_exact": true, "tie_side": true}
+{"id": "long_prose_report", "j": 9, "cur_tok": 17515, "ref_tok": 589, "top1": 17515, "top2": 1936, "margin": 0.125, "replay_exact": true, "tie_side": false}
+{"id": "long_tool_logs", "j": 7, "cur_tok": 183265, "ref_tok": 56031, "top1": 183265, "top2": 56031, "margin": 0.125, "replay_exact": true, "tie_side": true}
+{"id": "long_multi_turn_notes", "j": 3, "cur_tok": 2991, "ref_tok": 10691, "top1": 2991, "top2": 10691, "margin": 0.25, "replay_exact": true, "tie_side": false}
+margin_rc=0
+== CAP
+02:16:08 config=capacity-screen-c32-c64-code-prose base_url=http://127.0.0.1:8806 model=muse-glimmer-1.5-30b sections=c1,capacity
+02:16:08 server healthy: muse-glimmer-1.5-30b at http://127.0.0.1:8806
+02:16:08 === section c1 ===
+02:16:12 C1 code_lru_cache: PASS 110.24 tok/s 82.5 ms/step accept_len=9.095 ttft=0.223s
+02:16:19 C1 code_debug_retry: PASS 51.12 tok/s 83.6 ms/step accept_len=4.274 ttft=0.284s
+02:16:38 C1 prose_tcp_350w: PASS 35.38 tok/s 84.67 ms/step accept_len=3.0 ttft=0.273s
+02:16:47 C1 prose_compare_databases: PASS 36.32 tok/s 83.96 ms/step accept_len=3.059 ttft=0.275s
+02:16:48 C1 tool_weather_atlanta: PASS 144.29 tok/s 66.23 ms/step accept_len=9.667 ttft=0.273s
+02:16:49 C1 tool_calc_expression: PASS 109.13 tok/s 77.47 ms/step accept_len=8.545 ttft=0.274s
+02:16:51 C1 multi_turn_code_review: PASS 139.75 tok/s 76.76 ms/step accept_len=10.727 ttft=0.242s
+02:16:52 C1 multi_turn_spec_change: PASS 100.17 tok/s 77.56 ms/step accept_len=7.769 ttft=0.285s
+02:16:52 === section capacity ===
+02:17:19 C32 code: 1125.2 tok/s total, 44.4 /stream, ttft 2.34s, errors=0 preempt=0.0
+02:17:55 C32 prose: 491.4 tok/s total, 16.125 /stream, ttft 2.53s, errors=0 preempt=0.0
+02:18:45 C64 code: 1189.9 tok/s total, 25.285 /stream, ttft 4.91s, errors=0 preempt=0.0
+02:20:07 C64 prose: 665.6 tok/s total, 10.705 /stream, ttft 4.73s, errors=0 preempt=0.0
+{
+ "name": "capacity-screen-c32-c64-code-prose",
+ "time": "2026-12-20T02:20:07",
+ "ok": false,
+ "flags": [],
+ "elapsed_s": 238.6,
+ "mem_peak_gib": 101.37,
+ "mem_available_min_gib": 20.26,
+ "result_path": "/home/jojo/glimmer-ultimate-spark/control-plane/results/kernel-cudnn-capacity-screen.json",
+ "c1_decode": 104.65,
+ "c1_ms_step": 80.03,
+ "c1_accept_len": 8.157,
+ "c1_ttft_median_s": 0.274,
+ "c32_code_aggregate": 1125.2,
+ "c32_code_per_stream": 44.4,
+ "c32_code_ttft_s": 2.34,
+ "c32_code_errors": 0,
+ "c32_prose_aggregate": 491.4,
+ "c32_prose_per_stream": 16.125,
+ "c32_prose_ttft_s": 2.53,
+ "c32_prose_errors": 0,
+ "c64_code_aggregate": 1189.9,
+ "c64_code_per_stream": 25.285,
+ "c64_code_ttft_s": 4.91,
+ "c64_code_errors": 0,
+ "c64_prose_aggregate": 665.6,
+ "c64_prose_per_stream": 10.705,
+ "c64_prose_ttft_s": 4.73,
+ "c64_prose_errors": 0
+}
+02:20:07 wrote /home/jojo/glimmer-ultimate-spark/control-plane/results/kernel-cudnn-capacity-screen.json and appended /home/jojo/glimmer-ultimate-spark/control-plane/ledger.jsonl
+cap_rc=1

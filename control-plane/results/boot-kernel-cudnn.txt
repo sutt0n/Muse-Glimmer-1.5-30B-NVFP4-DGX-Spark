@@ -1,0 +1,4 @@
+screen profile: E3 deterministic env, MEM_FRAC=0.74, --skip-mm-profiling, CACHE_TAG=det-cutedsl-ficudnn
+started muse-glimmer (vllm) cache=vllm-k15-det-cutedsl-ficudnn, log: /home/jojo/glimmer-ultimate-spark/logs/vllm_20261220_020115.log
+ready on 127.0.0.1:8806
+ready_s=276 rc=0

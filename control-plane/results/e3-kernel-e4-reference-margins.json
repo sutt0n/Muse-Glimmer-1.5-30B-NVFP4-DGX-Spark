@@ -1,0 +1,969 @@
+{
+ "base_url": "http://127.0.0.1:8806",
+ "candidate": "e3-reference",
+ "parity_result": "results/kernel-e4-parity.json",
+ "reference": "results/greedy_ref_deterministic_cutedsl-b12x.json",
+ "expect": "reference",
+ "created": "2026-12-20T02:41:32",
+ "summary": {
+  "prompts": 10,
+  "matches": 2,
+  "mismatches": 8,
+  "errors": 0,
+  "margins_measured": 8,
+  "tie_side_evidence": 2
+ },
+ "rows": [
+  {
+   "id": "gold_code_merge_intervals",
+   "match": false,
+   "diff": [
+    "content",
+    "finish",
+    "completion_tokens",
+    "reasoning",
+    "token_ids"
+   ],
+   "cur_len": 256,
+   "ref_len": 218,
+   "first_divergence_index": 18,
+   "cur_token_id": 116846,
+   "ref_token_id": 24,
+   "margin_expect": "reference",
+   "error": null,
+   "replay_len": 218,
+   "replay_token_ids_exact": true,
+   "replay_token_at_j": 24,
+   "logprobs_len": 218,
+   "margin": {
+    "top1_id": 24,
+    "top1_lp": -0.6326913833618164,
+    "top2_id": 116846,
+    "top2_lp": -0.7576913833618164,
+    "margin": 0.125
+   },
+   "top20": [
+    {
+     "id": 24,
+     "logprob": -0.6326913833618164
+    },
+    {
+     "id": 116846,
+     "logprob": -0.7576913833618164
+    },
+    {
+     "id": 187438,
+     "logprob": -9.757691383361816
+    },
+    {
+     "id": 40423,
+     "logprob": -11.820191383361816
+    },
+    {
+     "id": 24923,
+     "logprob": -11.976441383361816
+    },
+    {
+     "id": 164339,
+     "logprob": -12.132691383361816
+    },
+    {
+     "id": 12639,
+     "logprob": -13.007691383361816
+    },
+    {
+     "id": 138745,
+     "logprob": -13.101441383361816
+    },
+    {
+     "id": 26681,
+     "logprob": -13.413941383361816
+    },
+    {
+     "id": 1043,
+     "logprob": -13.726441383361816
+    },
+    {
+     "id": 16107,
+     "logprob": -14.038941383361816
+    },
+    {
+     "id": 77953,
+     "logprob": -14.663941383361816
+    },
+    {
+     "id": 27523,
+     "logprob": -14.867066383361816
+    },
+    {
+     "id": 8576,
+     "logprob": -14.960816383361816
+    },
+    {
+     "id": 20707,
+     "logprob": -15.023316383361816
+    },
+    {
+     "id": 77288,
+     "logprob": -15.023316383361816
+    },
+    {
+     "id": 431,
+     "logprob": -15.101441383361816
+    },
+    {
+     "id": 95479,
+     "logprob": -15.117066383361816
+    },
+    {
+     "id": 144127,
+     "logprob": -15.117066383361816
+    },
+    {
+     "id": 69219,
+     "logprob": -15.257691383361816
+    }
+   ],
+   "top1_is_cur_token": false,
+   "top1_is_ref_token": true,
+   "cur_token_in_top20": true,
+   "ref_token_in_top20": true,
+   "cur_token_in_top2": true,
+   "ref_token_in_top2": true,
+   "margin_le_0125": true,
+   "tie_side_evidence": true
+  },
+  {
+   "id": "gold_prose_ram_vram",
+   "match": false,
+   "diff": [
+    "content",
+    "completion_tokens",
+    "reasoning",
+    "token_ids"
+   ],
+   "cur_len": 157,
+   "ref_len": 147,
+   "first_divergence_index": 37,
+   "cur_token_id": 16015,
+   "ref_token_id": 481,
+   "margin_expect": "reference",
+   "error": null,
+   "replay_len": 147,
+   "replay_token_ids_exact": true,
+   "replay_token_at_j": 481,
+   "logprobs_len": 147,
+   "margin": {
+    "top1_id": 481,
+    "top1_lp": -0.38695666193962097,
+    "top2_id": 16015,
+    "top2_lp": -1.1369566917419434,
+    "margin": 0.7500000298023224
+   },
+   "top20": [
+    {
+     "id": 481,
+     "logprob": -0.38695666193962097
+    },
+    {
+     "id": 16015,
+     "logprob": -1.1369566917419434
+    },
+    {
+     "id": 19339,
+     "logprob": -9.761956214904785
+    },
+    {
+     "id": 92844,
+     "logprob": -11.699456214904785
+    },
+    {
+     "id": 16490,
+     "logprob": -11.793206214904785
+    },
+    {
+     "id": 596,
+     "logprob": -13.168206214904785
+    },
+    {
+     "id": 9814,
+     "logprob": -15.543206214904785
+    },
+    {
+     "id": 3187,
+     "logprob": -15.636956214904785
+    },
+    {
+     "id": 16630,
+     "logprob": -15.871331214904785
+    },
+    {
+     "id": 15171,
+     "logprob": -16.0119571685791
+    },
+    {
+     "id": 76956,
+     "logprob": -16.0822696685791
+    },
+    {
+     "id": 57223,
+     "logprob": -16.1369571685791
+    },
+    {
+     "id": 11741,
+     "logprob": -16.1838321685791
+    },
+    {
+     "id": 4311,
+     "logprob": -16.1994571685791
+    },
+    {
+     "id": 46474,
+     "logprob": -16.2541446685791
+    },
+    {
+     "id": 220,
+     "logprob": -16.3049259185791
+    },
+    {
+     "id": 53297,
+     "logprob": -16.3322696685791
+    },
+    {
+     "id": 97013,
+     "logprob": -16.4103946685791
+    },
+    {
+     "id": 3754,
+     "logprob": -16.4221134185791
+    },
+    {
+     "id": 39404,
+     "logprob": -16.4650821685791
+    }
+   ],
+   "top1_is_cur_token": false,
+   "top1_is_ref_token": true,
+   "cur_token_in_top20": true,
+   "ref_token_in_top20": true,
+   "cur_token_in_top2": true,
+   "ref_token_in_top2": true,
+   "margin_le_0125": false,
+   "tie_side_evidence": false
+  },
+  {
+   "id": "gold_tool_calc",
+   "match": false,
+   "diff": [
+    "completion_tokens",
+    "token_ids"
+   ],
+   "cur_len": 97,
+   "ref_len": 94,
+   "first_divergence_index": 39,
+   "cur_token_id": 1723,
+   "ref_token_id": 11114,
+   "margin_expect": "reference",
+   "error": null,
+   "replay_len": 94,
+   "replay_token_ids_exact": true,
+   "replay_token_at_j": 11114,
+   "logprobs_len": 94,
+   "margin": {
+    "top1_id": 11114,
+    "top1_lp": -0.5462576746940613,
+    "top2_id": 1723,
+    "top2_lp": -1.233757734298706,
+    "margin": 0.6875000596046448
+   },
+   "top20": [
+    {
+     "id": 11114,
+     "logprob": -0.5462576746940613
+    },
+    {
+     "id": 1723,
+     "logprob": -1.233757734298706
+    },
+    {
+     "id": 517,
+     "logprob": -2.046257734298706
+    },
+    {
+     "id": 393,
+     "logprob": -8.108757972717285
+    },
+    {
+     "id": 37842,
+     "logprob": -9.608757972717285
+    },
+    {
+     "id": 328,
+     "logprob": -9.858757972717285
+    },
+    {
+     "id": 2766,
+     "logprob": -10.827507972717285
+    },
+    {
+     "id": 6318,
+     "logprob": -11.358757972717285
+    },
+    {
+     "id": 194021,
+     "logprob": -11.827507972717285
+    },
+    {
+     "id": 200007,
+     "logprob": -12.718132972717285
+    },
+    {
+     "id": 26,
+     "logprob": -13.530632972717285
+    },
+    {
+     "id": 2290,
+     "logprob": -13.718132972717285
+    },
+    {
+     "id": 618,
+     "logprob": -14.108757972717285
+    },
+    {
+     "id": 3321,
+     "logprob": -14.350945472717285
+    },
+    {
+     "id": 30492,
+     "logprob": -14.366570472717285
+    },
+    {
+     "id": 188192,
+     "logprob": -14.554070472717285
+    },
+    {
+     "id": 310,
+     "logprob": -14.577507972717285
+    },
+    {
+     "id": 200008,
+     "logprob": -14.663445472717285
+    },
+    {
+     "id": 436,
+     "logprob": -14.682976722717285
+    },
+    {
+     "id": 8994,
+     "logprob": -14.686882972717285
+    }
+   ],
+   "top1_is_cur_token": false,
+   "top1_is_ref_token": true,
+   "cur_token_in_top20": true,
+   "ref_token_in_top20": true,
+   "cur_token_in_top2": true,
+   "ref_token_in_top2": true,
+   "margin_le_0125": false,
+   "tie_side_evidence": false
+  },
+  {
+   "id": "gold_multi_turn_retry",
+   "match": false,
+   "diff": [
+    "content",
+    "completion_tokens",
+    "reasoning",
+    "token_ids"
+   ],
+   "cur_len": 77,
+   "ref_len": 179,
+   "first_divergence_index": 32,
+   "cur_token_id": 180574,
+   "ref_token_id": 2991,
+   "margin_expect": "reference",
+   "error": null,
+   "replay_len": 179,
+   "replay_token_ids_exact": true,
+   "replay_token_at_j": 2991,
+   "logprobs_len": 179,
+   "margin": {
+    "top1_id": 2991,
+    "top1_lp": -1.0236644744873047,
+    "top2_id": 180574,
+    "top2_lp": -1.0236644744873047,
+    "margin": 0.0
+   },
+   "top20": [
+    {
+     "id": 2991,
+     "logprob": -1.0236644744873047
+    },
+    {
+     "id": 180574,
+     "logprob": -1.0236644744873047
+    },
+    {
+     "id": 27831,
+     "logprob": -1.6486644744873047
+    },
+    {
+     "id": 2262,
+     "logprob": -3.7736644744873047
+    },
+    {
+     "id": 3231,
+     "logprob": -3.7736644744873047
+    },
+    {
+     "id": 74981,
+     "logprob": -4.523664474487305
+    },
+    {
+     "id": 3360,
+     "logprob": -4.898664474487305
+    },
+    {
+     "id": 192842,
+     "logprob": -5.273664474487305
+    },
+    {
+     "id": 137481,
+     "logprob": -5.648664474487305
+    },
+    {
+     "id": 22651,
+     "logprob": -6.273664474487305
+    },
+    {
+     "id": 126382,
+     "logprob": -6.398664474487305
+    },
+    {
+     "id": 3775,
+     "logprob": -6.648664474487305
+    },
+    {
+     "id": 12759,
+     "logprob": -6.648664474487305
+    },
+    {
+     "id": 1037,
+     "logprob": -6.711164474487305
+    },
+    {
+     "id": 26198,
+     "logprob": -6.711164474487305
+    },
+    {
+     "id": 57051,
+     "logprob": -6.773664474487305
+    },
+    {
+     "id": 3668,
+     "logprob": -7.273664474487305
+    },
+    {
+     "id": 20135,
+     "logprob": -7.711164474487305
+    },
+    {
+     "id": 28858,
+     "logprob": -7.773664474487305
+    },
+    {
+     "id": 13750,
+     "logprob": -7.961164474487305
+    }
+   ],
+   "top1_is_cur_token": false,
+   "top1_is_ref_token": true,
+   "cur_token_in_top20": true,
+   "ref_token_in_top20": true,
+   "cur_token_in_top2": true,
+   "ref_token_in_top2": true,
+   "margin_le_0125": true,
+   "tie_side_evidence": true
+  },
+  {
+   "id": "gold_long_4k",
+   "match": false,
+   "diff": [
+    "completion_tokens",
+    "reasoning",
+    "token_ids"
+   ],
+   "cur_len": 44,
+   "ref_len": 40,
+   "first_divergence_index": 7,
+   "cur_token_id": 2233,
+   "ref_token_id": 25516,
+   "margin_expect": "reference",
+   "error": null,
+   "replay_len": 40,
+   "replay_token_ids_exact": true,
+   "replay_token_at_j": 25516,
+   "logprobs_len": 40,
+   "margin": {
+    "top1_id": 25516,
+    "top1_lp": -1.784252405166626,
+    "top2_id": 8671,
+    "top2_lp": -1.971752405166626,
+    "margin": 0.1875
+   },
+   "top20": [
+    {
+     "id": 25516,
+     "logprob": -1.784252405166626
+    },
+    {
+     "id": 8671,
+     "logprob": -1.971752405166626
+    },
+    {
+     "id": 4737,
+     "logprob": -2.159252405166626
+    },
+    {
+     "id": 2233,
+     "logprob": -2.221752405166626
+    },
+    {
+     "id": 17515,
+     "logprob": -2.471752405166626
+    },
+    {
+     "id": 6541,
+     "logprob": -2.784252405166626
+    },
+    {
+     "id": 1750,
+     "logprob": -3.221752405166626
+    },
+    {
+     "id": 22383,
+     "logprob": -3.284252405166626
+    },
+    {
+     "id": 4625,
+     "logprob": -3.409252405166626
+    },
+    {
+     "id": 1851,
+     "logprob": -3.534252405166626
+    },
+    {
+     "id": 2963,
+     "logprob": -3.721752405166626
+    },
+    {
+     "id": 13618,
+     "logprob": -3.721752405166626
+    },
+    {
+     "id": 24302,
+     "logprob": -3.721752405166626
+    },
+    {
+     "id": 23092,
+     "logprob": -3.909252405166626
+    },
+    {
+     "id": 37081,
+     "logprob": -4.096752166748047
+    },
+    {
+     "id": 1936,
+     "logprob": -4.284252166748047
+    },
+    {
+     "id": 919,
+     "logprob": -4.721752166748047
+    },
+    {
+     "id": 1657,
+     "logprob": -4.721752166748047
+    },
+    {
+     "id": 2017,
+     "logprob": -4.721752166748047
+    },
+    {
+     "id": 2395,
+     "logprob": -5.784252166748047
+    }
+   ],
+   "top1_is_cur_token": false,
+   "top1_is_ref_token": true,
+   "cur_token_in_top20": true,
+   "ref_token_in_top20": true,
+   "cur_token_in_top2": false,
+   "ref_token_in_top2": true,
+   "margin_le_0125": false,
+   "tie_side_evidence": false
+  },
+  {
+   "id": "gold_long_8k",
+   "match": false,
+   "diff": [
+    "completion_tokens",
+    "reasoning",
+    "token_ids"
+   ],
+   "cur_len": 37,
+   "ref_len": 34,
+   "first_divergence_index": 11,
+   "cur_token_id": 1574,
+   "ref_token_id": 26,
+   "margin_expect": "reference",
+   "error": null,
+   "replay_len": 34,
+   "replay_token_ids_exact": true,
+   "replay_token_at_j": 26,
+   "logprobs_len": 34,
+   "margin": {
+    "top1_id": 26,
+    "top1_lp": -1.027681827545166,
+    "top2_id": 1574,
+    "top2_lp": -1.402681827545166,
+    "margin": 0.375
+   },
+   "top20": [
+    {
+     "id": 26,
+     "logprob": -1.027681827545166
+    },
+    {
+     "id": 1574,
+     "logprob": -1.402681827545166
+    },
+    {
+     "id": 368,
+     "logprob": -1.652681827545166
+    },
+    {
+     "id": 2599,
+     "logprob": -2.402681827545166
+    },
+    {
+     "id": 64797,
+     "logprob": -2.777681827545166
+    },
+    {
+     "id": 8107,
+     "logprob": -4.340181827545166
+    },
+    {
+     "id": 49028,
+     "logprob": -4.402681827545166
+    },
+    {
+     "id": 6804,
+     "logprob": -4.715181827545166
+    },
+    {
+     "id": 24,
+     "logprob": -5.277681827545166
+    },
+    {
+     "id": 517,
+     "logprob": -5.590181827545166
+    },
+    {
+     "id": 11285,
+     "logprob": -6.465181827545166
+    },
+    {
+     "id": 1043,
+     "logprob": -6.652681827545166
+    },
+    {
+     "id": 1851,
+     "logprob": -7.402681827545166
+    },
+    {
+     "id": 4707,
+     "logprob": -7.465181827545166
+    },
+    {
+     "id": 198,
+     "logprob": -7.777681827545166
+    },
+    {
+     "id": 1740,
+     "logprob": -7.902681827545166
+    },
+    {
+     "id": 2918,
+     "logprob": -8.152681350708008
+    },
+    {
+     "id": 32831,
+     "logprob": -8.152681350708008
+    },
+    {
+     "id": 596,
+     "logprob": -8.340181350708008
+    },
+    {
+     "id": 3815,
+     "logprob": -8.402681350708008
+    }
+   ],
+   "top1_is_cur_token": false,
+   "top1_is_ref_token": true,
+   "cur_token_in_top20": true,
+   "ref_token_in_top20": true,
+   "cur_token_in_top2": true,
+   "ref_token_in_top2": true,
+   "margin_le_0125": false,
+   "tie_side_evidence": false
+  },
+  {
+   "id": "long_code_review",
+   "match": true,
+   "cur_len": 30,
+   "ref_len": 30
+  },
+  {
+   "id": "long_prose_report",
+   "match": false,
+   "diff": [
+    "completion_tokens",
+    "reasoning",
+    "token_ids"
+   ],
+   "cur_len": 68,
+   "ref_len": 55,
+   "first_divergence_index": 9,
+   "cur_token_id": 17515,
+   "ref_token_id": 589,
+   "margin_expect": "reference",
+   "error": null,
+   "replay_len": 55,
+   "replay_token_ids_exact": true,
+   "replay_token_at_j": 589,
+   "logprobs_len": 55,
+   "margin": {
+    "top1_id": 589,
+    "top1_lp": -1.0139609575271606,
+    "top2_id": 17515,
+    "top2_lp": -1.5139609575271606,
+    "margin": 0.5
+   },
+   "top20": [
+    {
+     "id": 589,
+     "logprob": -1.0139609575271606
+    },
+    {
+     "id": 17515,
+     "logprob": -1.5139609575271606
+    },
+    {
+     "id": 1936,
+     "logprob": -1.8889609575271606
+    },
+    {
+     "id": 612,
+     "logprob": -2.763960838317871
+    },
+    {
+     "id": 26074,
+     "logprob": -3.701460838317871
+    },
+    {
+     "id": 4737,
+     "logprob": -4.013960838317871
+    },
+    {
+     "id": 6541,
+     "logprob": -4.013960838317871
+    },
+    {
+     "id": 17876,
+     "logprob": -4.138960838317871
+    },
+    {
+     "id": 23092,
+     "logprob": -4.263960838317871
+    },
+    {
+     "id": 1851,
+     "logprob": -4.388960838317871
+    },
+    {
+     "id": 9131,
+     "logprob": -4.513960838317871
+    },
+    {
+     "id": 2233,
+     "logprob": -4.576460838317871
+    },
+    {
+     "id": 4625,
+     "logprob": -4.638960838317871
+    },
+    {
+     "id": 2599,
+     "logprob": -5.201460838317871
+    },
+    {
+     "id": 24302,
+     "logprob": -5.201460838317871
+    },
+    {
+     "id": 39877,
+     "logprob": -5.513960838317871
+    },
+    {
+     "id": 392,
+     "logprob": -5.576460838317871
+    },
+    {
+     "id": 1657,
+     "logprob": -5.576460838317871
+    },
+    {
+     "id": 1665,
+     "logprob": -5.826460838317871
+    },
+    {
+     "id": 5532,
+     "logprob": -5.826460838317871
+    }
+   ],
+   "top1_is_cur_token": false,
+   "top1_is_ref_token": true,
+   "cur_token_in_top20": true,
+   "ref_token_in_top20": true,
+   "cur_token_in_top2": true,
+   "ref_token_in_top2": true,
+   "margin_le_0125": false,
+   "tie_side_evidence": false
+  },
+  {
+   "id": "long_tool_logs",
+   "match": true,
+   "cur_len": 86,
+   "ref_len": 86
+  },
+  {
+   "id": "long_multi_turn_notes",
+   "match": false,
+   "diff": [
+    "completion_tokens",
+    "reasoning",
+    "token_ids"
+   ],
+   "cur_len": 31,
+   "ref_len": 46,
+   "first_divergence_index": 3,
+   "cur_token_id": 2991,
+   "ref_token_id": 10691,
+   "margin_expect": "reference",
+   "error": null,
+   "replay_len": 46,
+   "replay_token_ids_exact": true,
+   "replay_token_at_j": 10691,
+   "logprobs_len": 46,
+   "margin": {
+    "top1_id": 10691,
+    "top1_lp": -0.646268367767334,
+    "top2_id": 2991,
+    "top2_lp": -1.021268367767334,
+    "margin": 0.375
+   },
+   "top20": [
+    {
+     "id": 10691,
+     "logprob": -0.646268367767334
+    },
+    {
+     "id": 2991,
+     "logprob": -1.021268367767334
+    },
+    {
+     "id": 8648,
+     "logprob": -3.271268367767334
+    },
+    {
+     "id": 3668,
+     "logprob": -3.521268367767334
+    },
+    {
+     "id": 29733,
+     "logprob": -3.833768367767334
+    },
+    {
+     "id": 50393,
+     "logprob": -4.271268367767334
+    },
+    {
+     "id": 2152,
+     "logprob": -5.771268367767334
+    },
+    {
+     "id": 30614,
+     "logprob": -6.708768367767334
+    },
+    {
+     "id": 5859,
+     "logprob": -6.771268367767334
+    },
+    {
+     "id": 11746,
+     "logprob": -6.896268367767334
+    },
+    {
+     "id": 9693,
+     "logprob": -7.021268367767334
+    },
+    {
+     "id": 100801,
+     "logprob": -7.396268367767334
+    },
+    {
+     "id": 1043,
+     "logprob": -7.646268367767334
+    },
+    {
+     "id": 34956,
+     "logprob": -8.146268844604492
+    },
+    {
+     "id": 4502,
+     "logprob": -8.271268844604492
+    },
+    {
+     "id": 58915,
+     "logprob": -8.271268844604492
+    },
+    {
+     "id": 920,
+     "logprob": -8.521268844604492
+    },
+    {
+     "id": 33692,
+     "logprob": -8.521268844604492
+    },
+    {
+     "id": 18151,
+     "logprob": -8.646268844604492
+    },
+    {
+     "id": 180574,
+     "logprob": -8.646268844604492
+    }
+   ],
+   "top1_is_cur_token": false,
+   "top1_is_ref_token": true,
+   "cur_token_in_top20": true,
+   "ref_token_in_top20": true,
+   "cur_token_in_top2": true,
+   "ref_token_in_top2": true,
+   "margin_le_0125": false,
+   "tie_side_evidence": false
+  }
+ ]
+}
