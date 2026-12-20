@@ -39,7 +39,12 @@ Sources of numbers, in order of authority:
 > logprob delta) with C1 **109.2 tok/s / 77.55 ms**, C32 **1204.9/572.7**, C64
 > **1281.7/789.6** tok/s on the text-only screen profile; parity vs E3 was only **2/10**
 > with 6 non-tie margins (0.1875–0.625), so it is **not promoted**; production E3 was
-> restored healthy.
+> restored healthy. Confirmation (2026-12-20): recaptured q512 reference passed 10/10
+> capture/compare and 100/100 probe runs (0.0 delta); prefill 32K 16.403s / 100K 71.563s,
+> needles 5/5, long 4/4, quirks pass; however full capacity confirmation failed one
+> subgate on each of two runs (run1 C4 code 302.7<334.9; run2 C32 code 1117.9<1128.1;
+> C64 targets passed both), so ordered-Humming remains unpromoted and E3 is the live
+> production fallback.
 
 ---
 
