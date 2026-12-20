@@ -1,0 +1,8 @@
+screen profile: E3 deterministic env, MEM_FRAC=0.74, --skip-mm-profiling, CACHE_TAG=det-cutedsl-b12x-cap1024
+COMPILATION_CONFIG={"cudagraph_capture_sizes":[1,2,4,8,16,32,48,64,96,128,192,256,384,512,640,768,1024],"pass_config":{"fuse_norm_quant":true}}
+started muse-glimmer (vllm) cache=vllm-k15-det-cutedsl-b12x-cap1024, log: /home/jojo/glimmer-ultimate-spark/logs/vllm_20261220_024524.log
+ready on 127.0.0.1:8806
+boot_seconds=297 rc=0
+graphs: PIECEWISE 17/17; target FULL 32/32; dflash2 FULL 13/13 (incl req64); graph capture 88s (+9s)
+init engine 259.66s (compilation 30.86s; torch.compile backbone 23.17s, dflash_head 7.13s)
+KV 9,640,157 tokens / 64.44 GiB / 9.19x (screen E3 baseline 9,784,493 / 65.41 GiB)

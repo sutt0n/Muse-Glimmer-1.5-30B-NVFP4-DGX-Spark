@@ -1,0 +1,7 @@
+started muse-glimmer (vllm) cache=vllm-k15-det-cutedsl-b12x, log: /home/jojo/glimmer-ultimate-spark/logs/vllm_20261220_031327.log
+ready on 127.0.0.1:8806
+restore_ready_s=493 rc=0
+profile: production E3, MEM_FRAC=0.84 (gpu_memory_utilization 0.84), no --skip-mm-profiling, default COMPILATION_CONFIG cudagraph_capture_sizes [1,2,4,8,16,32,48,64,96,128,192,256,384,512], KERNEL_CONFIG flashinfer_cutedsl+b12x, VLLM_FLASHINFER_AUTOTUNE_SKIP_OPS=bf16_fp4_cute_dsl_gemm, CACHE_TAG=det-cutedsl-b12x, ATTN_BACKEND=TRITON_ATTN, ADAPTIVE_VERIFY=1, SPEC=1 SPEC_K=15, KV=fp8, no PYTORCH_CUDA_ALLOC_CONF
+graphs: PIECEWISE 14/14; target FULL 28/28; dflash2 FULL 10/10; graph capture 79s
+init engine 466.95s (compilation 0.33s warm AOT)
+KV 10,344,747 tokens / 69.16 GiB / 9.87x

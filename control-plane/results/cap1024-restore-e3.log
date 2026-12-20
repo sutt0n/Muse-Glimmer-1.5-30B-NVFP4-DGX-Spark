@@ -1,0 +1,64 @@
+=== C1 2026-12-20T03:21:47-06:00 ===
+03:21:47 config=baseline-c1-deterministic base_url=http://127.0.0.1:8806 model=muse-glimmer-1.5-30b sections=c1
+03:21:47 server healthy: muse-glimmer-1.5-30b at http://127.0.0.1:8806
+03:21:47 === section c1 ===
+03:21:52 C1 code_lru_cache: PASS 111.95 tok/s 81.62 ms/step accept_len=9.157 ttft=0.231s
+03:21:57 C1 code_debug_retry: PASS 65.56 tok/s 84.25 ms/step accept_len=5.54 ttft=0.291s
+03:22:13 C1 prose_tcp_350w: PASS 35.82 tok/s 84.84 ms/step accept_len=3.044 ttft=0.277s
+03:22:20 C1 prose_compare_databases: PASS 40.99 tok/s 83.85 ms/step accept_len=3.45 ttft=0.28s
+03:22:21 C1 tool_weather_atlanta: PASS 125.0 tok/s 68.8 ms/step accept_len=8.7 ttft=0.432s
+03:22:22 C1 tool_calc_expression: PASS 108.48 tok/s 77.93 ms/step accept_len=8.545 ttft=0.426s
+03:22:23 C1 multi_turn_code_review: PASS 138.67 tok/s 77.36 ms/step accept_len=10.727 ttft=0.329s
+03:22:25 C1 multi_turn_spec_change: PASS 101.22 tok/s 77.24 ms/step accept_len=7.909 ttft=0.291s
+{
+ "name": "baseline-c1-deterministic",
+ "time": "2026-12-20T03:22:25",
+ "ok": true,
+ "flags": [],
+ "elapsed_s": 37.6,
+ "mem_peak_gib": 105.23,
+ "mem_available_min_gib": 16.4,
+ "result_path": "/home/jojo/glimmer-ultimate-spark/control-plane/results/cap1024-restored-e3-c1.json",
+ "c1_decode": 104.85,
+ "c1_ms_step": 79.775,
+ "c1_accept_len": 8.227,
+ "c1_ttft_median_s": 0.291
+}
+03:22:25 wrote /home/jojo/glimmer-ultimate-spark/control-plane/results/cap1024-restored-e3-c1.json and appended /home/jojo/glimmer-ultimate-spark/control-plane/ledger.jsonl
+=== DET 2026-12-20T03:22:25-06:00 ===
+{"id": "gold_code_merge_intervals", "exact_runs": true, "unique_sequences": 1, "token_counts": [202, 202, 202, 202, 202], "first_divergence": null, "logprob_diffs": {"matched_positions": 808, "top1_max_abs_diff": 0.0, "top20_max_abs_diff": 0.0}, "errors": []}
+{"id": "gold_prose_ram_vram", "exact_runs": true, "unique_sequences": 1, "token_counts": [163, 163, 163, 163, 163], "first_divergence": null, "logprob_diffs": {"matched_positions": 652, "top1_max_abs_diff": 0.0, "top20_max_abs_diff": 0.0}, "errors": []}
+{"id": "gold_tool_calc", "exact_runs": true, "unique_sequences": 1, "token_counts": [94, 94, 94, 94, 94], "first_divergence": null, "logprob_diffs": {"matched_positions": 376, "top1_max_abs_diff": 0.0, "top20_max_abs_diff": 0.0}, "errors": []}
+{"id": "gold_multi_turn_retry", "exact_runs": true, "unique_sequences": 1, "token_counts": [160, 160, 160, 160, 160], "first_divergence": null, "logprob_diffs": {"matched_positions": 640, "top1_max_abs_diff": 0.0, "top20_max_abs_diff": 0.0}, "errors": []}
+{"id": "gold_long_4k", "exact_runs": true, "unique_sequences": 1, "token_counts": [40, 40, 40, 40, 40], "first_divergence": null, "logprob_diffs": {"matched_positions": 160, "top1_max_abs_diff": 0.0, "top20_max_abs_diff": 0.0}, "errors": []}
+{"id": "gold_long_8k", "exact_runs": true, "unique_sequences": 1, "token_counts": [40, 40, 40, 40, 40], "first_divergence": null, "logprob_diffs": {"matched_positions": 160, "top1_max_abs_diff": 0.0, "top20_max_abs_diff": 0.0}, "errors": []}
+SUMMARY {"prompts": 6, "deterministic_prompts": 6, "matched_runs": 30, "total_runs": 30, "unique_sequences_total": 6, "all_exact": true}
+=== PARITY 2026-12-20T03:24:17-06:00 ===
+03:24:17 config=parity-determinism base_url=http://127.0.0.1:8806 model=muse-glimmer-1.5-30b sections=parity
+03:24:17 server healthy: muse-glimmer-1.5-30b at http://127.0.0.1:8806
+03:24:17 === section parity ===
+03:24:33 PARITY gold_code_merge_intervals: ran ct=218 rep=5/5 exact=True sha=b2a52258ff6f
+03:24:50 PARITY gold_prose_ram_vram: ran ct=147 rep=5/5 exact=True sha=53aa80d67a4e
+03:24:56 PARITY gold_tool_calc: ran ct=94 rep=5/5 exact=True sha=e3b0c44298fc
+03:25:11 PARITY gold_multi_turn_retry: ran ct=179 rep=5/5 exact=True sha=421e8f860719
+03:25:39 PARITY gold_long_4k: ran ct=40 rep=5/5 exact=True sha=b03fad7e896f
+03:26:14 PARITY gold_long_8k: ran ct=34 rep=5/5 exact=True sha=69929af9dd04
+03:26:42 PARITY long_code_review: ran ct=30 rep=5/5 exact=True sha=e25f201f9014
+03:26:59 PARITY long_prose_report: ran ct=55 rep=5/5 exact=True sha=c685a712e00a
+03:27:32 PARITY long_tool_logs: ran ct=86 rep=5/5 exact=True sha=e3b0c44298fc
+03:27:50 PARITY long_multi_turn_notes: ran ct=46 rep=5/5 exact=True sha=fed72fd6d25b
+03:27:50 PARITY compare: 10/10 exact matches; repeat exact 10/10
+{
+ "name": "parity-determinism",
+ "time": "2026-12-20T03:27:50",
+ "ok": true,
+ "flags": [],
+ "elapsed_s": 212.6,
+ "mem_peak_gib": 105.21,
+ "mem_available_min_gib": 16.42,
+ "result_path": "/home/jojo/glimmer-ultimate-spark/control-plane/results/cap1024-restored-e3-parity.json",
+ "parity": "10/10",
+ "parity_repeats_exact": "10/10"
+}
+03:27:50 wrote /home/jojo/glimmer-ultimate-spark/control-plane/results/cap1024-restored-e3-parity.json and appended /home/jojo/glimmer-ultimate-spark/control-plane/ledger.jsonl
+=== DONE 2026-12-20T03:27:50-06:00 ===
