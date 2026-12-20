@@ -26,22 +26,22 @@
       "parity": "10/10 exact"
     },
     "humming_ordered_screen": {
-      "label": "Humming ordered screen*",
+      "label": "Humming ordered*",
       "c1_tps": 109.185,
       "c1_ms": 77.55,
       "c32_code": 1204.9,
       "c32_prose": 572.7,
       "c64_code": 1281.7,
       "c64_prose": 789.6,
-      "prefill_32k_s": null,
-      "prefill_100k_s": null,
-      "parity": "6/6 prompts, 60/60 repeats; 2/10 vs E3"
+      "prefill_32k_s": 16.403,
+      "prefill_100k_s": 71.563,
+      "parity": "10/10 ref; 100/100 det; 2/10 vs E3; full capacity gate missed by one subgate in each of two runs"
     }
   },
   "sources": {
     "opt5a": "control-plane/results/capacity-sweep.json, control-plane/results/prefill-needles.json",
     "e3": "control-plane/results/baseline-e3-capacity.json, control-plane/results/baseline-e3-prefill.json",
-    "humming_ordered_screen": "control-plane/results/humming-ordered-c1.json, control-plane/results/humming-ordered-capacity-screen.json, control-plane/results/det_humming_ordered.json, control-plane/results/parity-humming-ordered-vs-e3.json",
-    "note": "* Humming ordered is a text-only screen candidate; prefill/needles/full production-vision confirmation not run; parity vs E3 failed with 6 non-tie divergences, so not promoted."
+    "humming_ordered_screen": "control-plane/results/humming-ordered-c1.json, control-plane/results/humming-ordered-capacity-screen.json, control-plane/results/confirm-screen-prefill-needles.json, control-plane/results/confirm-screen-capacity-full.json, control-plane/results/confirm-screen-capacity-full-run2.json, control-plane/results/greedy_ref_humming_ordered.json",
+    "note": "* Humming ordered is a deterministic text-only candidate; C1/concurrency shown from its screen run; prefill from confirmation screen run (16.40s/71.56s, needles 5/5, long 4/4); recaptured reference passed 10/10 + probe 100/100 exact. Full capacity confirmation failed one subgate in each of two runs (run1 C4 code 302.7<334.9; run2 C32 code 1117.9<1128.1), so it is NOT promoted; production E3 remains the live fallback."
   }
 }

@@ -1,0 +1,37 @@
+{
+  "name": "parity-humming-ordered-recapture",
+  "base_url": "http://127.0.0.1:8806",
+  "model": "muse-glimmer-1.5-30b",
+  "reasoning_effort": "low",
+  "extra_body": {
+    "reasoning_effort": "low",
+    "chat_template_kwargs": {"current_date": "2026-12-19"},
+    "top_p": 1.0,
+    "top_k": 1
+  },
+  "temperature": 0.0,
+  "seed": 20261219,
+  "spec_k": 15,
+  "prompt_suite": "prompts/muse_prompts.json",
+  "ledger": "ledger.jsonl",
+  "results_dir": "results",
+  "request_timeout_s": 1800,
+  "health_timeout_s": 30,
+  "require_ac": true,
+  "memory": {
+    "cap_gib": 110.0,
+    "probe": ["bash", "scripts/mem_spark.sh", "host"],
+    "interval_s": 2.0,
+    "total_gib": 121.63
+  },
+  "parity": {
+    "prompt_sets": ["gold_prompts", "long_prompts"],
+    "temperature": 0.0,
+    "seed": 20261219,
+    "repeats": 5,
+    "salt_requests": true,
+    "capture_token_ids": true,
+    "max_tokens_override": 512,
+    "reference": "results/greedy_ref_humming_ordered.json"
+  }
+}

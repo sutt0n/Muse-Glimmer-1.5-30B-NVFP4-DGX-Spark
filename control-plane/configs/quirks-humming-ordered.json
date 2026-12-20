@@ -1,0 +1,26 @@
+{
+  "name": "quirks-humming-ordered",
+  "base_url": "http://127.0.0.1:8806",
+  "model": "muse-glimmer-1.5-30b",
+  "reasoning_effort": "low",
+  "extra_body": {
+    "reasoning_effort": "low",
+    "chat_template_kwargs": {"current_date": "2026-12-19"}
+  },
+  "temperature": 0.0,
+  "seed": 0,
+  "spec_k": 15,
+  "prompt_suite": "prompts/muse_prompts.json",
+  "ledger": "ledger.jsonl",
+  "results_dir": "results",
+  "request_timeout_s": 900,
+  "health_timeout_s": 30,
+  "require_ac": true,
+  "memory": {
+    "cap_gib": 110.0,
+    "probe": ["bash", "scripts/mem_spark.sh", "host"],
+    "interval_s": 2.0,
+    "total_gib": 121.63
+  },
+  "quirks": {}
+}

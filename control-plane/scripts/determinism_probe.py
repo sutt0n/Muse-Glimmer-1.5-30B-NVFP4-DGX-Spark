@@ -138,7 +138,7 @@ def logprob_diffs(runs):
             "top20_max_abs_diff": max_top20}
 
 
-def chat_once(base, messages, tools, max_tokens):
+def chat_once(base, messages, tools, max_tokens, current_date=None, top_p=None, top_k=None):
     body = {
         "model": MODEL, "messages": messages, "max_tokens": int(max_tokens),
         "temperature": 0.0, "seed": SEED, "stream": False,
@@ -147,6 +147,12 @@ def chat_once(base, messages, tools, max_tokens):
         "return_token_ids": True, "return_tokens_as_token_ids": True,
         "cache_salt": uuid.uuid4().hex,
     }
+    if current_date:
+        body["chat_template_kwargs"] = {"current_date": str(current_date)}
+    if top_p is not None:
+        body["top_p"] = float(top_p)
+    if top_k is not None:
+        body["top_k"] = int(top_k)
     if tools:
         body["tools"] = tools
     data = post(base, "/v1/chat/completions", body)
@@ -276,7 +282,12 @@ def run_repeat(args):
         runs = []
         for _ in range(args.runs):
             try:
-                runs.append(chat_once(base, messages, tools, max_tokens))
+                runs.append(chat_once(
+                    base, messages, tools, max_tokens,
+                    current_date=getattr(args, "current_date", None),
+                    top_p=getattr(args, "top_p", None),
+                    top_k=getattr(args, "top_k", None),
+                ))
             except Exception as e:
                 runs.append({"error": repr(e)})
         ok_runs = [r for r in runs if not r.get("error")]
@@ -400,6 +411,9 @@ def main():
     r.add_argument("--prompt-set", default="gold_prompts,long_prompts")
     r.add_argument("--runs", type=int, default=10)
     r.add_argument("--max-tokens", type=int, default=None)
+    r.add_argument("--current-date", default=None)
+    r.add_argument("--top-p", type=float, default=None)
+    r.add_argument("--top-k", type=int, default=None)
     r.add_argument("--out", default="results/determinism_repeat.json")
     r.set_defaults(fn=run_repeat)
     s = sub.add_parser("score")

@@ -1,0 +1,92 @@
+{
+ "name": "quirks-humming-ordered",
+ "time": "2026-12-20T07:45:24",
+ "config": "/home/jojo/glimmer-ultimate-spark/control-plane/configs/quirks-humming-ordered.json",
+ "base_url": "http://127.0.0.1:8806",
+ "model": "muse-glimmer-1.5-30b",
+ "reasoning_effort": "low",
+ "ok": true,
+ "flags": [],
+ "gates": {
+  "quirks.reasoning_effort_contract": true
+ },
+ "elapsed_s": 7.8,
+ "mem_peak_gib": 100.84,
+ "mem_available_min_gib": 20.79,
+ "mem_cap_gib": 110.0,
+ "sections": {
+  "quirks": {
+   "ok": true,
+   "rows": [
+    {
+     "probe": "reasoning_effort low",
+     "http": 200,
+     "seconds": 1.92,
+     "content_chars": 3,
+     "reasoning_chars": 254,
+     "reasoning_field": "reasoning",
+     "completion_tokens": 86,
+     "usage_reasoning_tokens": 0,
+     "ok": true
+    },
+    {
+     "probe": "reasoning_effort none",
+     "http": 400,
+     "seconds": 0.01,
+     "expected_http": 400,
+     "ok": true,
+     "error": "{'message': 'Unsupported reasoning_effort: none. Expected one of: low, medium, high, xhigh.', 'type': 'BadRequestError', 'param': None, 'code': 400}"
+    },
+    {
+     "probe": "reasoning_effort minimal",
+     "http": 400,
+     "seconds": 0.0,
+     "expected_http": 400,
+     "ok": true,
+     "error": "{'message': 'Unsupported reasoning_effort: minimal. Expected one of: low, medium, high, xhigh.', 'type': 'BadRequestError', 'param': None, 'code': 400}"
+    },
+    {
+     "probe": "reasoning_effort LOW",
+     "http": 400,
+     "seconds": 0.0,
+     "expected_http": 400,
+     "ok": true,
+     "error": "{'message': '1 validation error:\\n  {\\'type\\': \\'literal_error\\', \\'loc\\': \\'body.reasoning_effort\\', \\'msg\\': \"Input should be \\'none\\', \\'minimal\\', \\'low\\', \\'medium\\', \\'high\\', \\'xhigh\\' or \\'max\\'\", \\'input\\': \\'LOW\\', \\'ctx\\': {\\'exp"
+    },
+    {
+     "probe": "enable_thinking false ignored",
+     "http": 200,
+     "seconds": 1.81,
+     "reasoning_chars": 270,
+     "ok": true,
+     "known_behavior": "still reasons; use reasoning_effort=low"
+    },
+    {
+     "probe": "response_format json_object not enforced",
+     "http": 200,
+     "seconds": 2.9,
+     "content_parses_as_json": false,
+     "ok": true,
+     "known_behavior": "ask for JSON in the prompt and strip fences"
+    },
+    {
+     "probe": "tool_choice none not enforced",
+     "http": 200,
+     "seconds": 1.22,
+     "tool_calls": 0,
+     "ok": true,
+     "known_behavior": "remove tools instead of tool_choice=none"
+    }
+   ],
+   "gates": {
+    "reasoning_effort_contract": true
+   },
+   "flags": [],
+   "summary": {
+    "probes": 7,
+    "hard_ok": true
+   }
+  }
+ },
+ "flat": {}
+}

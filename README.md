@@ -49,7 +49,7 @@ ordered-Humming screen candidate is not promoted pending a parity-policy decisio
 |---|---:|---:|---:|---:|---|---|
 | Opt5a (`Humming` W4A16+W4A4) | 92.7 / 73.82 | 1,137.7 / 567.7 | 1,276.1 / 790.0 | 16.15 s / 71.57 s | 3/10 repeats | Fast reference; nondeterministic |
 | E3 deterministic (`flashinfer_cutedsl` + `b12x`) | 106.4 / 80.02 | 1,023.6 / 475.7 | 1,092.2 / 626.2 | 23.02 s / 92.14 s | 10/10 exact; 30/30 repeats; 0.0 logprob Δ | Production fallback |
-| Humming ordered Stream-K screen | 109.2 / 77.55 | 1,204.9 / 572.7 | 1,281.7 / 789.6 | not run | 6/6 prompts, 60/60 repeats exact, 0.0 Δ; parity vs E3 2/10 (6 non-tie) | Screen candidate; not promoted |
+| Humming ordered Stream-K (screen / confirm) | 109.2 / 77.55 (screen); confirm 84.6 / 79.74 | screen 1,204.9/572.7; full confirm 1,130.1/566.4 (run1), 1,117.9/574.6 (run2) | screen 1,281.7/789.6; full confirm 1,290.2/764.4, 1,276.5/767.8 | confirm 16.40 s / 71.56 s; needles 5/5, long 4/4 | recaptured ref 10/10; probe 100/100 exact, 0.0 Δ; vs E3 2/10 | **Not promoted**: full capacity missed one subgate in each run (C4 code run1; C32 code run2) |
 
 ![Deterministic stack: C1, concurrent throughput, and prefill](charts/deterministic.png)
 

@@ -304,23 +304,25 @@ def chart_deterministic():
     a2.legend(loc="upper left", fontsize=8)
     # prefill
     pm = [("prefill_32k_s", "32K"), ("prefill_100k_s", "100K")]
-    for pi, k in enumerate(("opt5a", "e3")):
-        off = (pi - 0.5) * 0.32
+    for pi, k in enumerate(("opt5a", "e3", "humming_ordered_screen")):
+        off = (pi - 1.0) * 0.27
         vv = [prof[k][m] for m, _ in pm]
-        a3.bar([i + off for i in range(len(pm))], vv, width=0.30, color=cols[pi], label=prof[k]["label"])
+        if any(v is None for v in vv):
+            continue
+        a3.bar([i + off for i in range(len(pm))], vv, width=0.25, color=cols[pi], label=prof[k]["label"])
         for i, v in enumerate(vv):
-            a3.text(i + off, v, f"{v:.1f}s", ha="center", va="bottom", fontsize=10, color=INK)
+            a3.text(i + off, v, f"{v:.1f}s", ha="center", va="bottom", fontsize=9, color=INK)
     a3.set_xticks(range(len(pm)))
     a3.set_xticklabels([lab for _, lab in pm], fontsize=10)
     a3.set_ylabel("cold TTFT (s)")
     a3.set_ylim(0, max(prof["opt5a"]["prefill_100k_s"], prof["e3"]["prefill_100k_s"]) * 1.22)
     a3.set_title("Cold prefill (lower better)", loc="left", fontsize=14, color=INK)
     a3.grid(axis="x", visible=False)
-    a3.legend(loc="upper left", fontsize=8)
+    a3.legend(loc="upper left", fontsize=7)
     head(fig, "Deterministic stack on one DGX Spark", SUB + "; measured on this Spark 2026-12-19/20")
-    fig.text(0.01, -0.08, "*Humming ordered Stream-K screen: deterministic (60/60 exact) and fast, but parity vs E3 "
-             "2/10 with 6 non-tie divergences; not promoted. Prefill not run on screen candidate.",
-             fontsize=10.5, color=INK2)
+    fig.text(0.01, -0.08, "*Humming ordered: deterministic (10/10 ref, probe 100/100, 0.0 Δ), prefill/needles/long pass, "
+             "but full capacity gate missed one subgate in each of two runs; parity vs E3 2/10; not promoted.",
+             fontsize=10.0, color=INK2)
     fig.tight_layout()
     fig.savefig(os.path.join(HERE, "deterministic.png"))
     plt.close(fig)
